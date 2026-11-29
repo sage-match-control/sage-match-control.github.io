@@ -681,3 +681,27 @@ body{
 .fo-name.att-not-in::before{content:""; display:inline-block; width:8px; height:8px; margin-right:5px; border:2px solid #B3541A; border-radius:50%; vertical-align:1px;}
 .cell-notin{font-size:11px; font-weight:700; padding:1px 6px; border-radius:5px; background:#B3541A; color:#fff; white-space:nowrap;}
 @media print{ .staff-badge, .cell-notin{display:none !important;} .fo-name.att-not-in{opacity:1;} .fo-name.att-not-in::before{display:none;} }
+
+/* A team event's division (events.json's divisions; the Pampanga Inter-Club's Select and Prime): the division's
+   colour as a stripe down the cell's left edge, in place of the bracket's, and a chip with its name ("Select · A").
+   --div and --div-text are set per cell by the board. A cell of such a division that isn't needed (a Prime XD
+   decider once its matchup is 2-0) reads "Not needed" in place of its score, greyed as any unneeded game. */
+.cell.div, .cell.div.live{ border-left:7px solid var(--div); }
+/* Its chips (the division, the stage, the pair, "XD decider", a live court) wrap rather than run off the cell. */
+.cell.div .cell-top{ flex-wrap:wrap; row-gap:2px; }
+.cell-div{
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:700; font-size:10px; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--div-text, var(--white)); background:var(--div);
+  border-radius:100px; padding:1px 7px; white-space:nowrap;
+}
+.fo-not-needed{
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:700; font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--ink-soft); white-space:nowrap;
+}
+@media print{
+  .print-grid .cell.div, .print-grid .cell.div.live{ border-left:4px solid var(--div); }
+  .print-grid .cell-div{ font-size:5.5pt; padding:0 4px; }
+  .print-grid .fo-not-needed{ font-size:6.5pt; }
+}

@@ -138,6 +138,8 @@ export function eventConfig(eventKey) {
     playoffSeats: (e.display && e.display.playoffSeats) || {},
     lineupReveal: e.lineupReveal === true,
     headToHeadQuotient: e.headToHeadQuotient !== false,
+    round2: e.round2 || {},
+    divisionColors: e.divisions || {},
   };
 }
 
