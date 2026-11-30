@@ -44,16 +44,16 @@ test('the live wall: a face-off card per court, the players the most prominent t
   const html = wallLiveHTML(day1({ live: true }));
   assert.equal((html.match(/class="hw-court /g) || []).length, 18, 'courts 1 to 18');
   assert.equal((html.match(/<div class="hw-col">/g) || []).length, 2);
-  assert.match(html, /<div class="hw-court is-live">\s*<div class="hw-court-no">2<\/div>\s*<div class="hw-meta"><span class="hw-pair">MD<\/span><span class="hw-stage">Bracket A<\/span><\/div>/);
+  assert.match(html, /<div class="hw-court is-live">\s*<div class="hw-court-no"><small>Court<\/small>2<\/div>\s*<div class="hw-meta"><span class="hw-pair">MD<\/span><span class="hw-stage">Bracket A<\/span><\/div>/);
   assert.match(html, /<span class="hw-name">Team A1<\/span>\s*<span class="hw-players">Ann A1<i>&amp;<\/i>Bea A1<\/span>/);
   assert.match(html, /<span class="hw-vs">vs<\/span>/);
   assert.match(html, /<div class="hw-mu"><small>Matchup<\/small><b>1–0<\/b><\/div>/);
-  assert.match(html, /<div class="hw-court is-idle"><div class="hw-court-no">1<\/div><div class="hw-idle">No match playing<\/div><\/div>/);
+  assert.match(html, /<div class="hw-court is-idle"><div class="hw-court-no"><small>Court<\/small>1<\/div><div class="hw-idle">No match playing<\/div><\/div>/);
 });
 
 test('the live wall on Day 2: the division\'s stripe and chip, a Prime decider named "XD decider" at 1–1', () => {
   const html = wallLiveHTML(day2());
-  assert.match(html, /<div class="hw-court is-live has-div" style="--div:#8E3B46">\s*<div class="hw-court-no">6<\/div>/);
+  assert.match(html, /<div class="hw-court is-live has-div" style="--div:#8E3B46">\s*<div class="hw-court-no"><small>Court<\/small>6<\/div>/);
   assert.match(html, /<span class="hw-pair">XD decider<\/span><span class="hw-stage">Prime<\/span><span class="hw-div">Prime<\/span>/);
   assert.match(html, /<small>Matchup<\/small><b>1–1<\/b>/);
 });
@@ -63,15 +63,19 @@ test('the standings wall, Round 1: every bracket\'s table with Matchups, Matches
   const { title, html } = wallStandingsHTML(m, wallStandingsPlan(m, new URLSearchParams('view=round1')));
   assert.equal(title, 'Round 1');
   assert.equal((html.match(/class="hw-table"/g) || []).length, 2);
-  assert.match(html, /<th title="Matchups won–lost">Matchups<\/th><th>Matches<\/th><th>PF<\/th><th>PA<\/th><th>PD<\/th>/);
+  assert.match(html, /<th class="wl" title="Matchups won–lost">Matchups<\/th><th class="wl">Matches<\/th><th class="pt">PF<\/th><th class="pt">PA<\/th><th class="ms">PD<\/th>/);
   assert.equal((html.match(/<tr class="lead">/g) || []).length, 2, 'one leader a bracket');
+  // Each column's width is set on a <col>, in the table's own type, not on its smaller header cell.
+  assert.match(html, /<colgroup><col class="c-rk"><col class="c-tm"><col class="c-wl"><col class="c-wl"><col class="c-pt"><col class="c-pt"><col class="c-ms"><\/colgroup>/);
+  assert.match(html, /<div class="hw-grid hw-grid-4 hw-grid-auto">/, 'the number to a row is fitted to the screen');
+  assert.match(html, /<p class="hw-key">Matchups and Matches won–lost · PF points for · PA points against · PD point differential \(PF − PA\)<\/p>/);
 });
 
 test('the standings wall, Round 2: a seat\'s team with "Winner of A" under it', () => {
   const m = day1({ r1: true });
   const { title, html } = wallStandingsHTML(m, wallStandingsPlan(m));
   assert.equal(title, 'Round 2');
-  assert.match(html, /<td class="tm">Team A1<small>Winner of A<\/small>/);
+  assert.match(html, /<td class="tm"><span class="tm-in">Team A1<\/span><small>Winner of A<\/small>/);
 });
 
 test('the standings wall, Playoffs: the tree with its seeds, its boxes and Gold', () => {
@@ -87,7 +91,7 @@ test('Day 2\'s standings wall: two halves, each in its division\'s colour; Prime
   assert.equal((html.match(/<section class="hw-half"/g) || []).length, 2);
   assert.match(html, /<section class="hw-half" style="--div:#3E5C76"><h2 class="hw-half-title"><span>Select<\/span>Groups<\/h2>/);
   assert.match(html, /<section class="hw-half" style="--div:#8E3B46"><h2 class="hw-half-title"><span>Prime<\/span>Eliminations<\/h2>/);
-  assert.match(html, /<th>Match pts<\/th><th>PF<\/th><th>PA<\/th><th>PD<\/th><th>Played<\/th>/);
+  assert.match(html, /<th class="wl">Match pts<\/th><th class="pt">PF<\/th><th class="pt">PA<\/th><th class="ms">PD<\/th><th class="pl">Played<\/th>/);
   assert.match(html, /<p class="hw-key">Match pts: 3 for a 2–0 win/);
 });
 
@@ -109,12 +113,12 @@ test('the walls show each team\'s logo before its name: the live wall, every tab
   assert.ok(live.includes(`<span class="hw-name">${logo('A1')}Team A1</span>`), 'live wall, left team');
   assert.ok(live.includes(`<span class="hw-name">${logo('A2')}Team A2</span>`), 'live wall, right team');
   const r1 = withLogos(day1({ r1: true }));
-  assert.ok(wallStandingsHTML(r1, wallStandingsPlan(r1, new URLSearchParams('view=round1'))).html.includes(`<td class="tm">${logo('B2')}Team B2</td>`), 'Round 1');
-  assert.ok(wallStandingsHTML(r1, wallStandingsPlan(r1)).html.includes(`<td class="tm">${logo('A1')}Team A1<small>Winner of A</small>`), 'Round 2: the seat\'s typed team');
+  assert.ok(wallStandingsHTML(r1, wallStandingsPlan(r1, new URLSearchParams('view=round1'))).html.includes(`<td class="tm"><span class="tm-in">${logo('B2')}Team B2</span></td>`), 'Round 1');
+  assert.ok(wallStandingsHTML(r1, wallStandingsPlan(r1)).html.includes(`<td class="tm"><span class="tm-in">${logo('A1')}Team A1</span><small>Winner of A</small>`), 'Round 2: the seat\'s typed team');
   const po = withLogos(day1());
   assert.doesNotMatch(wallStandingsHTML(po, wallStandingsPlan(po, new URLSearchParams('view=playoffs'))).html, /team-logo/, 'no seat decided yet');
   const d2 = withLogos(day2());
-  assert.ok(wallStandingsHTML(d2, wallStandingsPlan(d2)).html.includes(`<td class="tm">${logo('PA')}Prime A</td>`), 'Day 2, Prime');
+  assert.ok(wallStandingsHTML(d2, wallStandingsPlan(d2)).html.includes(`<td class="tm"><span class="tm-in">${logo('PA')}Prime A</span></td>`), 'Day 2, Prime');
   assert.ok(wallLiveHTML(d2).includes(`${logo('PA')}Prime A`), 'Day 2, live: the Prime matchup on court');
   for (const m of [day1({ live: true }), day1({ r1: true }), day2()]) {
     assert.doesNotMatch(wallLiveHTML(m) + wallStandingsHTML(m, wallStandingsPlan(m)).html, /team-logo|team-mark/);

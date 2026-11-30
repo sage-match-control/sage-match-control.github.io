@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const { HUB_BAR_HEIGHT, TITLE_MIN_PX, titleFit, shortDay, dayPillLabel, FOLDED_KEY, cleanText, readBarItems, barRowHTML, menuHTML, buttonLabel, barShows, barFolds, tabScrollTop } =
+const { HUB_BAR_HEIGHT, TITLE_MIN_PX, titleFit, shortDay, artMetaHTML, dayPillLabel, FOLDED_KEY, cleanText, readBarItems, barRowHTML, menuHTML, buttonLabel, barShows, barFolds, tabScrollTop } =
   await import('../../../lib/v1/views/hub-bar.js');
 
 // ---- fake elements -------------------------------------------------------------------------------------------------
@@ -278,4 +278,12 @@ test('with no bar on the page (a page with an old shell) nothing is added', t =>
   const scrolls = page(t, { bar: false });
   reveal();
   assert.equal(scrolls[0].top, 600 + 100 - (8 + 60 + 8));
+});
+
+test('artMetaHTML: beside a title graphic, a line per part of the small line, the dot kept but hidden', () => {
+  assert.equal(artMetaHTML('December 5–6, 2026 · Pampanga Pickleball Center'),
+    '<span>December 5–6, 2026</span><i aria-hidden="true"> · </i><span>Pampanga Pickleball Center</span>');
+  assert.equal(artMetaHTML('  One  line  '), '<span>One line</span>');
+  assert.equal(artMetaHTML(''), '');
+  assert.equal(artMetaHTML('A & B · <C>'), '<span>A &amp; B</span><i aria-hidden="true"> · </i><span>&lt;C&gt;</span>');
 });

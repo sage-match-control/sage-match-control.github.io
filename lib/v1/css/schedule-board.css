@@ -716,10 +716,10 @@ body{
    two at one scroll position; every row has one fixed height, so a row in the top half always sits over the same
    slot's row below. Screen only: a printed sheet is the normal board's. */
 @media screen {
-  .grid-wrap.halves{ --half-row:52px; overflow:hidden; display:flex; flex-direction:column; gap:2px; }
+  .grid-wrap.halves{ --half-row:84px; overflow:hidden; display:flex; flex-direction:column; gap:2px; }
   .grid-wrap.halves .half{ flex:1 1 0; min-height:0; overflow:auto; position:relative; }
   .grid-wrap.halves .half + .half{ border-top:3px solid var(--navy); }
-  .grid-wrap.halves .sched-grid{ grid-auto-rows:var(--half-row); }
+  .grid-wrap.halves .sched-grid{ grid-template-rows:auto; grid-auto-rows:var(--half-row); }
   .grid-wrap.halves .sched-grid > .corner, .grid-wrap.halves .sched-grid > .col-head{ height:auto; }
   .half-cell{ min-height:0; padding:3px 7px; justify-content:center; gap:2px; }
   .half-cell .hc-top{ display:flex; align-items:center; gap:5px; }
@@ -731,6 +731,13 @@ body{
   .half-cell .hc-code.right{ text-align:right; }
   .half-cell .hc-mid{ font-family:'Archivo Black',sans-serif; font-size:13px; color:var(--ink); white-space:nowrap; }
   .half-cell .hc-mid.vs{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:11px; letter-spacing:.14em; color:var(--ink-soft); }
+  /* Each side's two players, one over the other, under its code. */
+  .half-cell .hc-names{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:8px; font-size:12px; line-height:1.2; color:var(--ink); }
+  .half-cell .hc-side{ display:flex; flex-direction:column; min-width:0; }
+  .half-cell .hc-side.right{ text-align:right; }
+  .half-cell .hc-pl{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .half-cell .hc-pl.unknown{ font-style:italic; color:var(--ink-soft); }
+  .half-cell .hc-pl.att-not-in{ color:#C0392B; font-weight:700; }
   .half-cell .hc-notin{
     width:9px; height:9px; border-radius:50%; background:#C0392B; flex:none; margin-left:auto;
     box-shadow:0 0 0 2px var(--white);
@@ -754,8 +761,9 @@ body{
    the Pampanga Inter-Club; the theme's dark accent without it) with "Final". Screen only. */
 @media screen {
   .board-wall .grid-wrap{ overflow:hidden; }
-  .board-wall .bezel .dayfilter, .board-wall .bezel .venuefilter, .board-wall .bezel .courtfilter,
-  .board-wall .bezel .bezel-export, .board-wall .bezel .bezel-toggle{ display:none; }
+  /* The court filter stays, so each screen picks its own courts from the one link (kept in it as ?courts= through
+     a refresh); the chevron then folds the header away with it (?compact=1). */
+  .board-wall .bezel .dayfilter, .board-wall .bezel .venuefilter, .board-wall .bezel .bezel-export{ display:none; }
   .board-wall .sched-grid{
     --fs:var(--wall-fs, 18px);
     grid-template-columns:calc(var(--fs) * 5) repeat(var(--cols,9), minmax(0, 1fr));

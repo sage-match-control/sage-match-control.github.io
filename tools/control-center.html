@@ -1462,7 +1462,7 @@
           <section class="mc-card" id="scheduleWallSection">
             <div class="mc-label-row">
               <label class="search-label">Schedule wall</label>
-              <span class="mc-info-wrap"><button type="button" class="mc-info" aria-label="About Schedule wall" aria-expanded="false" aria-describedby="tipScheduleWall">i</button><span class="mc-tip" role="tooltip" id="tipScheduleWall">Moves both schedule walls together, from here. <b>Auto</b> follows the play: they move on when a slot's last match ends, not by the clock. <b>◀</b> and <b>▶</b> hold them one slot earlier or later; <b>Hold</b> keeps the slots shown now. It never moves the operator board.</span></span>
+              <span class="mc-info-wrap"><button type="button" class="mc-info" aria-label="About Schedule wall" aria-expanded="false" aria-describedby="tipScheduleWall">i</button><span class="mc-tip" role="tooltip" id="tipScheduleWall">Moves every schedule wall together, from here. <b>Auto</b> follows the play: they move on when a slot's last match ends, not by the clock. <b>◀</b> and <b>▶</b> hold them one slot earlier or later; <b>Hold</b> keeps the slots shown now. It never moves the operator board.</span></span>
             </div>
             <div class="sw-now"><span class="sw-range" id="scheduleWallRange"></span><span class="sw-mode" id="scheduleWallMode"></span></div>
             <div class="seg" id="scheduleWallButtons" role="group" aria-label="Schedule wall">
@@ -1645,6 +1645,7 @@ import * as Snapshot from '/lib/v1/data/snapshot.js';
 // The engine's views (lib/v1/views) and the day model every view reads.
 import { buildDayModel } from '/lib/v1/domain/model.js';
 import { escapeHtml } from '/lib/v1/views/html.js';
+import { morph } from '/lib/v1/views/morph.js';
 import * as Ticket from '/lib/v1/views/ticket.js';
 import { createFinder } from '/lib/v1/views/finder.js';
 import * as Live from '/lib/v1/views/live-matches.js';
@@ -1719,6 +1720,7 @@ let DAYS = [];                   // this event's days, sorted by date: [{key,lab
 let FACILITIES = [];             // this day's facilities: [{name}] — resolved in selectDay(), courts derived from data (see buildFacilityCourtGroups)
 
 let currentDayIndex = null; // no day chosen yet — gates the tabs until one is picked
+let LOADED_DAY = null; // "<event>/<day>" whose data is on screen: a refresh of it shows no "Loading" (loadLiveData)
 let dayIsLive = false; // resolved via consoleDayIsLive(DAYS[currentDayIndex]) — set in selectDay(), re-checked on every poll
 
 let MATCHES = [];
@@ -1755,11 +1757,17 @@ async function loadLiveData(){
   const statusEl = document.getElementById('syncStatus');
   const tabsShowing = viewTabsWrapEl.style.display !== 'none';
 
-  if(tabsShowing){
-    statusEl.textContent = 'Loading live schedule\u2026';
-    statusEl.className = 'sync-status loading';
-  } else {
-    dayPromptEl.textContent = `Loading ${day.label}\u2026`;
+  // "Loading" only while a day is loading for the first time: a refresh of the
+  // day on screen (a push or a poll) leaves the sync line, and so the banner
+  // and the bar's row, as they are until the new line is known.
+  const dayId = `${CURRENT_EVENT_KEY}/${day.key}`;
+  if(LOADED_DAY !== dayId){
+    if(tabsShowing){
+      statusEl.textContent = 'Loading live schedule\u2026';
+      statusEl.className = 'sync-status loading';
+    } else {
+      dayPromptEl.textContent = `Loading ${day.label}\u2026`;
+    }
   }
 
   try {
@@ -1778,6 +1786,7 @@ async function loadLiveData(){
     if(model.matches.length === 0) throw new Error('No rows parsed from any facility');
 
     MODEL = model;
+    LOADED_DAY = dayId;
     refreshLineupCheck();
     MATCHES = model.matches;
     MATCHES_BY_FACILITY = [...model.matchesByFacility].map(([name, matches]) => ({ name, matches }));
@@ -2348,11 +2357,11 @@ function renderLineupCheck(rules){
     return LINEUP_ISSUES.get(num).map(i => `<li><b>#${num}</b> ${m && m.matchUp ? escapeHtml(m.matchUp) + ' · ' : ''}${escapeHtml(i.text)}</li>`);
   }).join('');
   el.className = `lineup-check${count ? ' has-issues' : ''}`;
-  el.innerHTML = `<div class="lineup-check-title">Lineup check</div>
+  morph(el, `<div class="lineup-check-title">Lineup check</div>
     <div class="lineup-check-status">${status}</div>
     ${items ? `<ul class="lineup-check-list">${items}</ul>` : ''}
     <div class="lineup-check-rules">Pairs: ${pairList}. One game per player per round. Shown to operators only.</div>
-    ${notes.map(n => `<div class="lineup-check-note">${n}</div>`).join('')}`;
+    ${notes.map(n => `<div class="lineup-check-note">${n}</div>`).join('')}`);
   el.style.display = '';
 }
 function consoleTicketHTML(m, teamCode, isNext){
@@ -3655,9 +3664,9 @@ function renderBracketProgress(){
     bracketProgressTitleEl.textContent = 'Bracket progress';
     bracketProgressSubEl.textContent = 'Follows the Standings TV, each half on its own';
   }
-  bracketProgressBodyEl.innerHTML = sections.map(sec =>
+  morph(bracketProgressBodyEl, sections.map(sec =>
     `<div class="bp-section">${sections.length > 1 ? `<h4 class="bp-section-title">${escapeHtml(sec.division)} · ${escapeHtml(shows(sec))}</h4>` : ''}` +
-    `<div class="bp-rows">${sec.rows.length ? sec.rows.map(r => bracketRowHTML(r, !!r.doneKey && ticked.has(r.doneKey))).join('') : '<p class="organizer-hint">Nothing to show yet.</p>'}</div></div>`).join('');
+    `<div class="bp-rows">${sec.rows.length ? sec.rows.map(r => bracketRowHTML(r, !!r.doneKey && ticked.has(r.doneKey))).join('') : '<p class="organizer-hint">Nothing to show yet.</p>'}</div></div>`).join(''));
 }
 if(bracketProgressBodyEl) bracketProgressBodyEl.addEventListener('click', e => {
   const btn = e.target.closest('[data-bp-done]');
@@ -3715,12 +3724,12 @@ function renderStandingsTvCard(model){
     if(row.view === 'round2') return 'On Auto it moves to the playoffs when Round 2 ends.';
     return 'On Auto it moves to Round 2 when Round 1\'s last matchup is played, and to the playoffs when Round 2 ends.';
   };
-  standingsTvBodyEl.innerHTML = rows.map(row => `<div class="tv-row">` +
+  morph(standingsTvBodyEl, rows.map(row => `<div class="tv-row">` +
     (row.division ? `<h4 class="tv-row-title">${escapeHtml(row.division)}</h4>` : '') +
     `<p class="tv-now">Showing <b>${escapeHtml(VIEW_LABEL[row.view] || row.view)}</b>${row.setting === 'auto' ? `. ${escapeHtml(autoNote(row))}` : ', held there.'}</p>` +
     `<div class="seg" role="group" aria-label="${escapeHtml(row.division ? `Standings TV, ${row.division}` : 'Standings TV')}">` +
     ['auto', ...row.views].map(v => `<button type="button" data-tv-key="${escapeHtml(row.key)}" data-tv-value="${escapeHtml(v)}" aria-pressed="${row.setting === v}"${WALLS_BUSY ? ' disabled' : ''}>${escapeHtml(VIEW_LABEL[v] || v)}</button>`).join('') +
-    `</div></div>`).join('');
+    `</div></div>`).join(''));
 }
 function syncWallsSignIn(){
   const signedIn = !!currentAuthToken();
@@ -4419,7 +4428,7 @@ function renderOrganizerStatus(){
       <span class="org-status-detail">${pushOpen ? 'Live updates: push connected' : 'Live updates: polling GitHub (push not connected)'}</span>
     </div>`;
   if(!LAST_SNAPSHOT){
-    orgStatusBox.innerHTML = `<div class="organizer-status-empty">No sync data loaded yet for this day.</div>` + liveUpdatesHTML;
+    morph(orgStatusBox, `<div class="organizer-status-empty">No sync data loaded yet for this day.</div>` + liveUpdatesHTML);
     return;
   }
   const byName = new Map((LAST_SNAPSHOT.facilities || []).map(f => [f.name, f]));
@@ -4439,7 +4448,7 @@ function renderOrganizerStatus(){
     return `<a class="org-status-sheet-link" href="${escapeHtml(url)}" target="_blank" rel="noopener" title="Open ${escapeHtml(name)}'s Google Sheet for this event">Google Sheet</a>`;
   };
 
-  orgStatusBox.innerHTML = KNOWN_FACILITIES.map(name => {
+  morph(orgStatusBox, KNOWN_FACILITIES.map(name => {
     const entry = byName.get(name);
     if(!entry){
       return `<div class="org-status-row org-status-none">
@@ -4471,7 +4480,7 @@ function renderOrganizerStatus(){
       ${sheetLinkHTML(name)}
       ${progressHTML}
     </div>`;
-  }).join('') + liveUpdatesHTML;
+  }).join('') + liveUpdatesHTML);
 }
 
 // One line for Check connection: is Cloud Run's live push on? Reads

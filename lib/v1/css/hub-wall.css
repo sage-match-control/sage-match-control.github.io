@@ -23,15 +23,29 @@ body.hub-wall > :not(#hubWall){ display:none !important; }
 .hw-live{ height:100%; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.8em; }
 .hw-col{ display:grid; grid-auto-rows:minmax(0,1fr); gap:.45em; min-height:0; }
 .hw-court{
-  display:grid; grid-template-columns:2.6em minmax(0,1fr) 5em; grid-template-rows:auto minmax(0,1fr);
+  display:grid; grid-template-columns:3.4em minmax(0,1fr) 5em; grid-template-rows:auto minmax(0,1fr);
   column-gap:.8em; align-items:center; min-height:0; overflow:hidden;
-  background:var(--white); border-radius:.55em; padding:.3em .8em .3em .5em;
+  background:var(--white); border-radius:.55em; padding:.3em .8em .3em .3em;
   border-left:.4em solid transparent;
   box-shadow:0 .2em .6em -.3em color-mix(in srgb, var(--navy-deep) 30%, transparent);
 }
 .hw-court.has-div{ border-left-color:var(--div); }
 .hw-court.is-live{ box-shadow:0 0 0 .14em var(--green), 0 .2em .6em -.3em color-mix(in srgb, var(--navy-deep) 30%, transparent); }
-.hw-court-no{ grid-row:1 / span 2; font-family:'Archivo Black',sans-serif; font-size:2em; line-height:1; text-align:center; color:var(--navy); }
+/* The court: a dark tile down the card's left, "Court" over the number, so it stands apart from the card's own text. */
+.hw-court-no{
+  grid-row:1 / span 2; align-self:stretch;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:var(--navy); color:var(--white); border-radius:.35em;
+  font-family:'Archivo Black',sans-serif; font-size:2em; line-height:1; text-align:center;
+}
+.hw-court-no small{
+  display:block; margin-bottom:.15em;
+  font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.3em; letter-spacing:.14em; text-transform:uppercase;
+  color:color-mix(in srgb, var(--white) 75%, transparent);
+}
+.hw-court.is-live .hw-court-no{ background:var(--green); color:var(--navy); }
+.hw-court.is-live .hw-court-no small{ color:color-mix(in srgb, var(--navy) 80%, transparent); }
+.hw-court.is-idle .hw-court-no{ background:color-mix(in srgb, var(--navy) 35%, var(--paper)); }
 .hw-meta{
   grid-column:2; display:flex; flex-wrap:wrap; align-items:center; gap:.5em;
   font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.8em; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);
@@ -58,7 +72,7 @@ body.hub-wall > :not(#hubWall){ display:none !important; }
 .hw-mu{ grid-column:3; grid-row:1 / span 2; text-align:center; }
 .hw-mu small{ display:block; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.65em; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); }
 .hw-mu b{ font-family:'Archivo Black',sans-serif; font-weight:400; font-size:1.5em; }
-.hw-court.is-idle{ grid-template-columns:2.6em minmax(0,1fr); background:color-mix(in srgb, var(--white) 55%, transparent); box-shadow:none; }
+.hw-court.is-idle{ grid-template-columns:3.4em minmax(0,1fr); background:color-mix(in srgb, var(--white) 55%, transparent); box-shadow:none; }
 .hw-idle{ grid-row:1 / span 2; font-size:1em; color:var(--ink-soft); }
 
 /* ---------- STANDINGS: tables ---------- */
@@ -71,22 +85,32 @@ body.hub-wall > :not(#hubWall){ display:none !important; }
 .hw-grid-4 > .hw-table{ flex:0 0 calc((100% - 3 * .7em) / 4); }
 .hw-grid-2 > .hw-table{ flex:0 0 calc((100% - .7em) / 2); }
 .hw-grid-1 > .hw-table{ flex:0 0 100%; }
+/* Round 1's brackets: as many to a row as views/wall-fit.js finds lets the type be largest (--hw-cols). */
+.hw-grid-auto > .hw-table{ flex:0 0 calc((100% - (var(--hw-cols, 4) - 1) * .7em) / var(--hw-cols, 4)); }
 .hw-table{ box-sizing:border-box; background:var(--white); border-radius:.55em; padding:.35em .6em .45em; border-top:.3em solid var(--div, var(--navy)); min-width:0; }
 .hw-table-head{ display:flex; justify-content:space-between; align-items:baseline; gap:.5em; }
 .hw-table-head b{ font-family:'Archivo Black',sans-serif; font-weight:400; font-size:1.1em; }
 .hw-table-head span{ font-size:.7em; color:var(--ink-soft); }
 .hw-table table{ width:100%; border-collapse:collapse; table-layout:fixed; font-size:.85em; font-variant-numeric:tabular-nums; }
-.hw-table th{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.72em; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); text-align:right; padding:.1em .3em; }
-.hw-table td{ text-align:right; padding:.2em .3em; border-top:1px solid var(--line); white-space:nowrap; }
-.hw-table th.rk, .hw-table td.rk{ width:1.4em; text-align:center; color:var(--ink-soft); }
+.hw-table th{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.8em; letter-spacing:.04em; text-transform:uppercase; color:var(--ink); text-align:right; padding:.1em .35em; white-space:nowrap; overflow:hidden; }
+.hw-table td{ text-align:right; padding:.2em .35em; border-top:1px solid var(--line); white-space:nowrap; overflow:hidden; }
+.hw-table th.rk, .hw-table td.rk{ text-align:center; color:var(--ink-soft); }
 .hw-table th.tm, .hw-table td.tm{ text-align:left; }
-/* The number columns keep their width; the team column takes the rest, and a long name wraps. */
-.hw-table th:nth-child(3), .hw-table th:nth-child(4){ width:4.4em; }
-.hw-table th:nth-child(5), .hw-table th:nth-child(6){ width:2.5em; }
-.hw-table th:nth-child(7){ width:2.9em; }
-.hw-table th:nth-child(8){ width:3.6em; }
-.hw-table td.tm{ font-weight:600; white-space:normal; line-height:1.15; overflow-wrap:anywhere; }
-.hw-table td.tm small{ display:block; font-size:.78em; font-weight:500; color:var(--ink-soft); }
+/* Each column's width, on its <col> in the table's own type (views/hub-wall.js): the number columns keep theirs, the
+   team column takes the rest. A header cell's width would be in its smaller type, narrower than the numbers under it. */
+.hw-table col.c-rk{ width:1.7em; }
+.hw-table col.c-wl{ width:4.2em; }
+.hw-table col.c-pt{ width:2.8em; }
+.hw-table col.c-ms{ width:3.4em; }
+.hw-table col.c-pl{ width:4em; }
+/* A team's name keeps one line: views/wall-fit.js makes the type small enough for the longest, and only below its
+   smallest size is a name cut short. */
+.hw-table td.tm{ font-weight:600; line-height:1.2; }
+.hw-table td.tm .tm-in{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hw-table td.tm small{ display:block; font-size:.78em; font-weight:500; color:var(--ink-soft); overflow:hidden; text-overflow:ellipsis; }
+/* The point columns apart from the won–lost ones: a rule before PF, and the measure (PD) bold on a light band. */
+.hw-table th.pt:nth-of-type(5), .hw-table td.pt:nth-of-type(5){ border-left:1px solid var(--line); }
+.hw-table th.ms, .hw-table td.ms{ background:color-mix(in srgb, var(--paper) 55%, var(--white)); }
 .hw-table td.ms{ font-weight:800; }
 .hw-table tr.lead td{ background:color-mix(in srgb, var(--wall-leader, #C3D62E) 45%, var(--white)); }
 .hw-table tr.lead td.rk{ color:var(--ink); font-weight:800; }
@@ -124,7 +148,7 @@ body.hub-wall > :not(#hubWall){ display:none !important; }
 .hw-medals .hw-bronze::before{ display:none; }
 .hw-seed{ background:var(--white); border:.12em solid var(--line); border-radius:.5em; padding:.35em .7em; }
 .hw-seed small{ display:block; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.75em; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
-.hw-seed b{ font-weight:700; }
+.hw-seed b{ display:block; font-weight:700; line-height:1.15; overflow:hidden; }
 .hw-seed.tbd{ border-style:dashed; }
 .hw-seed.tbd b{ font-weight:500; font-style:italic; color:var(--ink-soft); }
 .hw-seed.out{ opacity:.45; }
@@ -132,15 +156,36 @@ body.hub-wall > :not(#hubWall){ display:none !important; }
 .hw-box.open{ border-style:dashed; }
 .hw-box.live{ border-color:var(--green); }
 .hw-box-title{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.78em; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); }
-.hw-gold .hw-box-title{ color:var(--ink); }
+/* The medal matchups in their medal's colour (--wall-gold, --wall-bronze, each with a fallback): a thicker rim, a
+   band across the top with the title on it, the box washed with the colour and the winner's row deeper still. */
+.hw-gold{ --medal:var(--wall-gold, #C99A1E); --medal-text:var(--navy-deep, #1C1B19); }
+.hw-bronze{ --medal:var(--wall-bronze, #A8642E); --medal-text:var(--white, #FFFFFF); }
+.hw-gold .hw-box, .hw-bronze .hw-box{
+  border:.22em solid var(--medal); padding-top:0; overflow:hidden;
+  background:linear-gradient(to bottom, color-mix(in srgb, var(--medal) 16%, var(--white)), var(--white));
+  box-shadow:0 .4em 1.2em -.6em color-mix(in srgb, var(--medal) 80%, transparent);
+}
+.hw-gold .hw-box.open, .hw-bronze .hw-box.open{ border-style:dashed; }
+.hw-gold .hw-box-title, .hw-bronze .hw-box-title{
+  margin:0 -.5em .3em; padding:.25em .6em;
+  background:var(--medal); color:var(--medal-text);
+  font-size:.95em; letter-spacing:.14em;
+}
+.hw-gold .hw-box-title::before, .hw-bronze .hw-box-title::before{
+  content:''; display:inline-block; width:.7em; height:.7em; margin-right:.45em; vertical-align:-.05em;
+  border-radius:50%; background:var(--medal-text); box-shadow:inset 0 0 0 .14em var(--medal), 0 0 0 .08em var(--medal-text);
+}
+.hw-gold .hw-box tr.won td, .hw-bronze .hw-box tr.won td{ background:color-mix(in srgb, var(--medal) 28%, var(--white)); }
+.hw-gold .hw-box tr.won td.won, .hw-bronze .hw-box tr.won td.won{ color:var(--ink); }
 .hw-box table{ width:100%; border-collapse:collapse; table-layout:fixed; font-size:.9em; font-variant-numeric:tabular-nums; }
 .hw-box th{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.75em; color:var(--ink-soft); text-align:center; }
 .hw-box td{ text-align:center; padding:.18em .2em; border-top:1px solid var(--line); }
 .hw-box th.nm, .hw-box td.nm{ text-align:left; }
 /* The match columns keep a narrow width; the team takes the rest. */
-.hw-box th:not(.nm){ width:2em; }
-.hw-box th.won{ width:2.6em; }
-.hw-box td.nm{ font-weight:700; line-height:1.15; overflow-wrap:anywhere; }
+.hw-box col.c-g{ width:2.4em; }
+.hw-box col.c-won{ width:2.9em; }
+/* A long team name may take a second line here (a tree has the height to spare), never broken inside a word; views/wall-fit.js sizes the type. */
+.hw-box td.nm{ font-weight:700; line-height:1.15; overflow:hidden; }
 .hw-box td.won{ font-family:'Archivo Black',sans-serif; }
 .hw-box td.live{ background:var(--green); color:var(--white); }
 .hw-box td.nn{ color:var(--ink-soft); }

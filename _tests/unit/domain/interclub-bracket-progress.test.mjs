@@ -140,10 +140,9 @@ test('the card follows the standings wall: one section on Day 1, one per half on
   assert.equal(bracketProgress(m2, null), null);
 });
 
-test('Wall screens: the §6.1 links for the day', () => {
+test('Wall screens: the §6.1 links for the day, one schedule link for every screen (each picks its courts on the board)', () => {
   assert.deepEqual(wallScreenLinks('/events/pampanga-interclub-2026/', 'pampanga-interclub-day1', 18).map(l => l.href), [
-    '/events/pampanga-interclub-2026/schedule.html?day=pampanga-interclub-day1&courts=1-12&wall=1',
-    '/events/pampanga-interclub-2026/schedule.html?day=pampanga-interclub-day1&courts=13-18&wall=1',
+    '/events/pampanga-interclub-2026/schedule.html?day=pampanga-interclub-day1&wall=1',
     '/events/pampanga-interclub-2026/index.html?wall=live',
     '/events/pampanga-interclub-2026/index.html?wall=standings',
     '/events/pampanga-interclub-2026/schedule.html?day=pampanga-interclub-day1&halves=1&staff=1',
@@ -152,10 +151,10 @@ test('Wall screens: the §6.1 links for the day', () => {
 
 test('Wall screens: for a day that is not today, the Hub walls carry &day= too, so a dry run shows that day', () => {
   const hrefs = wallScreenLinks('/events/pampanga-interclub-2026/', 'pampanga-interclub-day2', 18, { pinDay: true }).map(l => l.href);
-  assert.deepEqual(hrefs.slice(2, 4), [
+  assert.deepEqual(hrefs.slice(1, 3), [
     '/events/pampanga-interclub-2026/index.html?day=pampanga-interclub-day2&wall=live',
     '/events/pampanga-interclub-2026/index.html?day=pampanga-interclub-day2&wall=standings',
   ]);
-  assert.equal(hrefs[0], '/events/pampanga-interclub-2026/schedule.html?day=pampanga-interclub-day2&courts=1-12&wall=1', 'the schedule links are unchanged');
-  assert.deepEqual(wallScreenLinks('/e/', 'd', 18, { pinDay: false }).slice(2, 4).map(l => l.href), ['/e/index.html?wall=live', '/e/index.html?wall=standings'], "today's links follow the date");
+  assert.equal(hrefs[0], '/events/pampanga-interclub-2026/schedule.html?day=pampanga-interclub-day2&wall=1', 'the schedule link is unchanged');
+  assert.deepEqual(wallScreenLinks('/e/', 'd', 18, { pinDay: false }).slice(1, 3).map(l => l.href), ['/e/index.html?wall=live', '/e/index.html?wall=standings'], "today's links follow the date");
 });

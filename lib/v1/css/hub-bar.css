@@ -430,3 +430,78 @@ body.hub-bar-folded header.hero{ display:none; }
   /* `html body`: outranks the pages' own `html,body{ padding:0; }`, which hub.css sets after importing this file. */
   html body{ padding-top:calc(var(--hub-bar-h) + 12px); }
 }
+
+/* A banner whose title is a graphic (the banner's h1.title-art image; views/hub-bar.js): the bar shows the graphic in
+   place of the logo and the title, on a strip of the page's paper (--hub-bar-art-bg) with an orange rule under it, and
+   the banner's small line beside it, the date over the venue. On a phone the strip is the first row, over the dark
+   row with the day and the menu; on a computer the whole slim row is the strip, 72px, with the tabs drawn dark on it.
+   --hub-bar-art tells views/hub-bar.js these rules have loaded: without them (a cached older stylesheet) the bar
+   keeps its text title. */
+.hub-bar{ --hub-bar-art:1; }
+
+.hub-bar-art-meta{ display:none; }
+
+.hub-bar.hub-bar-art-on .hub-bar-logo,
+.hub-bar.hub-bar-art-on .hub-bar-text{ display:none; }
+
+.hub-bar.hub-bar-art-on{ isolation:isolate; }
+
+.hub-bar.hub-bar-art-on::before{
+  content:""; position:absolute; left:0; right:0; top:0; z-index:-1;
+  height:calc(100% - 48px);
+  box-sizing:border-box;
+  background:var(--hub-bar-art-bg, var(--paper));
+  border-bottom:3px solid var(--green);
+}
+
+.hub-bar-art-on .hub-bar-art{ display:block; flex:none; height:76px; width:auto; margin:6px 0 9px; }
+
+.hub-bar-art-on .hub-bar-art-meta{
+  display:block; flex:1; min-width:0;
+  text-align:right;
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:700;
+  font-size:12px;
+  line-height:1.3;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--ink);
+}
+
+.hub-bar-art-on .hub-bar-art-meta span{ display:block; }
+
+.hub-bar-art-on .hub-bar-art-meta i{ display:none; }
+
+@media (min-width:900px) {
+  .hub-bar.hub-bar-art-on{
+    height:75px;
+    background:var(--hub-bar-art-bg, var(--paper));
+    color:var(--ink);
+    border-bottom:3px solid var(--green);
+    box-sizing:border-box;
+  }
+
+  .hub-bar.hub-bar-art-on::before{ display:none; }
+
+  .hub-bar-art-on .hub-bar-art{ height:62px; margin:0; }
+
+  .hub-bar-art-on .hub-bar-art-meta{ flex:1 1 auto; min-width:110px; text-align:left; font-size:13px; white-space:nowrap; overflow:hidden; }
+
+  .hub-bar-art-on .hub-bar-art-meta span{ overflow:hidden; text-overflow:ellipsis; }
+
+  .hub-bar-art-on .hub-bar-sync{ color:var(--ink-soft); }
+
+  .hub-bar-art-on .hub-bar-day{ background:color-mix(in srgb, var(--ink) 8%, transparent); color:var(--ink-soft); }
+
+  .hub-bar-art-on .hub-bar-day select{ color:var(--ink); }
+
+  .hub-bar-art-on .hub-bar-tab{ color:var(--ink); border-color:color-mix(in srgb, var(--ink) 30%, transparent); }
+
+  .hub-bar-art-on .hub-bar-tab:hover{ border-color:var(--green); }
+
+  .hub-bar-art-on .hub-bar-tab.active{ background:var(--navy); border-color:var(--navy); color:var(--white); }
+
+  .hub-bar-art-on .hub-bar-fold{ color:var(--ink); border-color:color-mix(in srgb, var(--ink) 30%, transparent); }
+
+  .hub-bar-art-on .hub-bar-fold:hover{ color:var(--ink); border-color:var(--green); }
+}

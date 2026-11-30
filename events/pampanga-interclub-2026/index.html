@@ -168,8 +168,9 @@ header.hero{ box-shadow:0 24px 60px -28px color-mix(in srgb, var(--navy-deep) 45
 .footer-badge{ width:72px; height:72px; object-fit:contain; }
 
 /* The title is the pubmat's title graphic (assets/title.webp): the paddle, the ball and the stacked title on the
-   pubmat's cream, as a panel on the charcoal hero. Its words stay in the <h1> for screen readers and for the phone's
-   bar (views/hub-bar.js reads .title's text), hidden from view. Where the QR panel shows (hub.css, 900px up, fixed at
+   pubmat's cream, as a panel on the charcoal hero. Its words stay in the <h1> for screen readers, hidden from view.
+   The bar (views/hub-bar.js) shows the same graphic, on a strip of the page's paper, in place of the badge and the
+   title. Where the QR panel shows (hub.css, 900px up, fixed at
    the top right, about 240px wide), the graphic keeps inside the space either side of it. */
 h1.title.title-art{ margin:6px auto 14px; max-width:min(720px, 100%); }
 h1.title.title-art img{
