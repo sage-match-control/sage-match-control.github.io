@@ -62,9 +62,28 @@
       "title": "Team Demo (fixture only)",
       "attendance": "desks",
       "scoreEntry": "links",
-      "lineupRules": { "pairs": { "1": "mens-high", "2": "womens", "3": "mixed" }, "advancedLevels": ["3.5"], "captainNotMixed": true },
+      "lineupRules": {
+        "pairs": {
+          "1": "mens-high",
+          "2": "womens",
+          "3": "mixed"
+        },
+        "advancedLevels": [
+          "3.5"
+        ],
+        "captainNotMixed": true
+      },
       "display": {
-        "teamColors": { "A": "#D55E00", "B": "#E69F00", "C": "#F0E442", "D": "#009E73", "E": "#0072B2", "F": "#6F3FA0", "G": "#56B4E9", "H": "#CC79A7" },
+        "teamColors": {
+          "A": "#D55E00",
+          "B": "#E69F00",
+          "C": "#F0E442",
+          "D": "#009E73",
+          "E": "#0072B2",
+          "F": "#6F3FA0",
+          "G": "#56B4E9",
+          "H": "#CC79A7"
+        },
         "pairs": {
           "1": {
             "full": "Men's Doubles",
@@ -134,6 +153,224 @@
               "sheetId": "FIXTUREBRACKETANNEXSHEETID0000000"
             }
           ]
+        }
+      }
+    },
+    "pampanga-interclub-2026": {
+      "type": "team",
+      "title": "Pampanga Pickleball Club Inter-Club Tournament Year-End 2026",
+      "attendance": "desks",
+      "scoreEntry": "links",
+      "scoring": {
+        "to": 11,
+        "winBy": 1,
+        "podiumWinBy": 2
+      },
+      "pointMeasure": "differential",
+      "teamRanking": "inter-club",
+      "round2": {
+        "1": [
+          "A",
+          "B",
+          "C"
+        ],
+        "2": [
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "3": [
+          "H",
+          "I",
+          "J",
+          "K"
+        ],
+        "4": [
+          "L",
+          "M",
+          "N"
+        ]
+      },
+      "divisions": {
+        "Select": "#3E5C76",
+        "Prime": "#8E3B46"
+      },
+      "days": {
+        "pampanga-interclub-day1": {
+          "label": "Dec 5 · Choice",
+          "date": "2026-12-05",
+          "isLive": "auto",
+          "facilities": [
+            {
+              "name": "Pampanga Pickleball Center",
+              "sheetId": "1EBhCajYPS_UF0FnKv7es38gWLMlSrQiBPmAf6f1VpXc"
+            }
+          ]
+        },
+        "pampanga-interclub-day2": {
+          "label": "Dec 6 · Select and Prime",
+          "date": "2026-12-06",
+          "isLive": "auto",
+          "facilities": [
+            {
+              "name": "Pampanga Pickleball Center",
+              "sheetId": "1Mpp6yGQqaKjziVE84SXvrWqhEA_ge5Pdm8q_MFFNYaA"
+            }
+          ]
+        }
+      },
+      "display": {
+        "pairs": {
+          "1": {
+            "full": "Women's Doubles",
+            "short": "WD"
+          },
+          "2": {
+            "full": "Men's Doubles",
+            "short": "MD"
+          },
+          "3": {
+            "full": "Mixed Doubles",
+            "short": "XD"
+          }
+        },
+        "seedLabels": {
+          "RR2-A": "Winner of A",
+          "RR2-B": "Winner of B",
+          "RR2-C": "Winner of C",
+          "RR2-D": "Winner of D",
+          "RR2-E": "Winner of E",
+          "RR2-F": "Winner of F",
+          "RR2-G": "Winner of G",
+          "RR2-H": "Winner of H",
+          "RR2-I": "Winner of I",
+          "RR2-J": "Winner of J",
+          "RR2-K": "Winner of K",
+          "RR2-L": "Winner of L",
+          "RR2-M": "Winner of M",
+          "RR2-N": "Winner of N",
+          "SF-1": "Winner of Bracket 1",
+          "SF-2": "Winner of Bracket 2",
+          "SF-3": "Winner of Bracket 3",
+          "SF-4": "Winner of Bracket 4",
+          "QF-1A": "1st of A",
+          "QF-2D": "2nd of D",
+          "QF-1B": "1st of B",
+          "QF-2C": "2nd of C",
+          "QF-1C": "1st of C",
+          "QF-2B": "2nd of B",
+          "QF-1D": "1st of D",
+          "QF-2A": "2nd of A",
+          "SF-S1": "Winner of QF1",
+          "SF-S2": "Winner of QF2",
+          "SF-S3": "Winner of QF3",
+          "SF-S4": "Winner of QF4",
+          "SF-P1": "Seed 1",
+          "SF-P2": "Seed 2",
+          "SF-P3": "Seed 3",
+          "SF-P4": "Seed 4",
+          "Fi-1": "Winner of SF1",
+          "Fi-2": "Winner of SF2",
+          "Br-1": "Loser of SF1",
+          "Br-2": "Loser of SF2",
+          "Fi-S1": "Winner of SF1",
+          "Fi-S2": "Winner of SF2",
+          "Br-S1": "Loser of SF1",
+          "Br-S2": "Loser of SF2",
+          "Fi-P1": "Winner of SF1",
+          "Fi-P2": "Winner of SF2",
+          "Br-P1": "Loser of SF1",
+          "Br-P2": "Loser of SF2"
+        },
+        "teamLogos": {
+          "A1": "assets/teams/A1.png",
+          "A2": "assets/teams/A2.png",
+          "A3": "assets/teams/A3.png",
+          "A4": "assets/teams/A4.png",
+          "A5": "assets/teams/A5.png",
+          "B1": "assets/teams/B1.png",
+          "B2": "assets/teams/B2.png",
+          "B3": "assets/teams/B3.png",
+          "B4": "assets/teams/B4.png",
+          "C1": "assets/teams/C1.png",
+          "C2": "assets/teams/C2.png",
+          "C3": "assets/teams/C3.png",
+          "C4": "assets/teams/C4.png",
+          "D1": "assets/teams/D1.png",
+          "D2": "assets/teams/D2.png",
+          "D3": "assets/teams/D3.png",
+          "D4": "assets/teams/D4.png",
+          "E1": "assets/teams/E1.png",
+          "E2": "assets/teams/E2.png",
+          "E3": "assets/teams/E3.png",
+          "E4": "assets/teams/E4.png",
+          "F1": "assets/teams/F1.png",
+          "F2": "assets/teams/F2.png",
+          "F3": "assets/teams/F3.png",
+          "F4": "assets/teams/F4.png",
+          "G1": "assets/teams/G1.png",
+          "G2": "assets/teams/G2.png",
+          "G3": "assets/teams/G3.png",
+          "G4": "assets/teams/G4.png",
+          "H1": "assets/teams/H1.png",
+          "H2": "assets/teams/H2.png",
+          "H3": "assets/teams/H3.png",
+          "H4": "assets/teams/H4.png",
+          "I1": "assets/teams/I1.png",
+          "I2": "assets/teams/I2.png",
+          "I3": "assets/teams/I3.png",
+          "I4": "assets/teams/I4.png",
+          "J1": "assets/teams/J1.png",
+          "J2": "assets/teams/J2.png",
+          "J3": "assets/teams/J3.png",
+          "J4": "assets/teams/J4.png",
+          "K1": "assets/teams/K1.png",
+          "K2": "assets/teams/K2.png",
+          "K3": "assets/teams/K3.png",
+          "K4": "assets/teams/K4.png",
+          "L1": "assets/teams/L1.png",
+          "L2": "assets/teams/L2.png",
+          "L3": "assets/teams/L3.png",
+          "L4": "assets/teams/L4.png",
+          "M1": "assets/teams/M1.png",
+          "M2": "assets/teams/M2.png",
+          "M3": "assets/teams/M3.png",
+          "M4": "assets/teams/M4.png",
+          "N1": "assets/teams/N1.png",
+          "N2": "assets/teams/N2.png",
+          "N3": "assets/teams/N3.png",
+          "N4": "assets/teams/N4.png",
+          "N5": "assets/teams/N5.png",
+          "SA1": "assets/teams/SA1.png",
+          "SA2": "assets/teams/SA2.png",
+          "SA3": "assets/teams/SA3.png",
+          "SA4": "assets/teams/SA4.png",
+          "SA5": "assets/teams/SA5.png",
+          "SA6": "assets/teams/SA6.png",
+          "SB1": "assets/teams/SB1.png",
+          "SB2": "assets/teams/SB2.png",
+          "SB3": "assets/teams/SB3.png",
+          "SB4": "assets/teams/SB4.png",
+          "SB5": "assets/teams/SB5.png",
+          "SC1": "assets/teams/SC1.png",
+          "SC2": "assets/teams/SC2.png",
+          "SC3": "assets/teams/SC3.png",
+          "SC4": "assets/teams/SC4.png",
+          "SC5": "assets/teams/SC5.png",
+          "SD1": "assets/teams/SD1.png",
+          "SD2": "assets/teams/SD2.png",
+          "SD3": "assets/teams/SD3.png",
+          "SD4": "assets/teams/SD4.png",
+          "SD5": "assets/teams/SD5.png",
+          "SD6": "assets/teams/SD6.png",
+          "PA": "assets/teams/PA.png",
+          "PB": "assets/teams/PB.png",
+          "PC": "assets/teams/PC.png",
+          "PD": "assets/teams/PD.png",
+          "PE": "assets/teams/PE.png",
+          "PF": "assets/teams/PF.png",
+          "PG": "assets/teams/PG.png"
         }
       }
     }
