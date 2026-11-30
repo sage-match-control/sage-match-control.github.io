@@ -3606,7 +3606,7 @@ function renderWallScreens(){
   if(!on){ wallScreensPanelEl.innerHTML = ''; return; }
   const model = currentDayModel();
   const courts = model ? wallCourts(model).flat().length : 0;
-  const links = wallScreenLinks(pagesPathOf(CURRENT_EVENT_KEY), day.key, courts || 18);
+  const links = wallScreenLinks(pagesPathOf(CURRENT_EVENT_KEY), day.key, courts || 18, { pinDay: day.date !== manilaIsoDate(new Date()) });
   wallScreensPanelEl.innerHTML = links.map(l =>
     `<a class="mc-wall-link" target="_blank" rel="noopener" href="${escapeHtml(l.href)}"><b>${escapeHtml(l.title)}</b><span>${escapeHtml(l.sub)}</span><code>${escapeHtml(l.href)}</code></a>`).join('');
 }

@@ -149,3 +149,13 @@ test('Wall screens: the §6.1 links for the day', () => {
     '/events/pampanga-interclub-2026/schedule.html?day=pampanga-interclub-day1&halves=1&staff=1',
   ]);
 });
+
+test('Wall screens: for a day that is not today, the Hub walls carry &day= too, so a dry run shows that day', () => {
+  const hrefs = wallScreenLinks('/events/pampanga-interclub-2026/', 'pampanga-interclub-day2', 18, { pinDay: true }).map(l => l.href);
+  assert.deepEqual(hrefs.slice(2, 4), [
+    '/events/pampanga-interclub-2026/index.html?day=pampanga-interclub-day2&wall=live',
+    '/events/pampanga-interclub-2026/index.html?day=pampanga-interclub-day2&wall=standings',
+  ]);
+  assert.equal(hrefs[0], '/events/pampanga-interclub-2026/schedule.html?day=pampanga-interclub-day2&courts=1-12&wall=1', 'the schedule links are unchanged');
+  assert.deepEqual(wallScreenLinks('/e/', 'd', 18, { pinDay: false }).slice(2, 4).map(l => l.href), ['/e/index.html?wall=live', '/e/index.html?wall=standings'], "today's links follow the date");
+});

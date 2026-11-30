@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildDayModel } from '../../../lib/v1/domain/model.js';
 import { eventConfigFrom } from '../../../lib/v1/data/registry.js';
-import { wallStandingsPlan, wallCourts, playoffTree, treeBox, standingsTvRows } from '../../../lib/v1/domain/team-wall.js';
+import { wallStandingsPlan, wallCourts, playoffTree, treeBox, standingsTvRows, wallDayIndex } from '../../../lib/v1/domain/team-wall.js';
 
 const NL = String.fromCharCode(10);
 const HEADER = 'matchNumber,matchUp,court,Schedule,CourtAssignment,teamCode1,team1Player1,team1Player2,team1Score,teamCode2,team2Player1,team2Player2,team2Score';
@@ -172,4 +172,14 @@ test('a Prime box: columns MD, WD, XD, the decider a dot when a 2–0 made it un
   const twoNil = treeBox(m, m.team.matchups.find(x => x.matchUp === 'PA v PB'));
   assert.equal(twoNil.sides[0].cells[2].notNeeded, true);
   assert.deepEqual(playoffTree(m, 'Select').columns.map(c => c.stage), ['QF'], 'Select\'s tree is its own');
+});
+
+test("a wall opens on today's day, else the nearest; &day= names another, so Day 2 can be rehearsed before 6 Dec", () => {
+  const days = [{ key: 'pampanga-interclub-day1', date: '2026-12-05' }, { key: 'pampanga-interclub-day2', date: '2026-12-06' }];
+  assert.equal(wallDayIndex({ days, requested: null, today: '2026-11-30' }), 0, 'before the event: its first day');
+  assert.equal(wallDayIndex({ days, requested: null, today: '2026-12-06' }), 1, 'on Day 2: Day 2');
+  assert.equal(wallDayIndex({ days, requested: 'pampanga-interclub-day2', today: '2026-11-30' }), 1, '&day= wins');
+  assert.equal(wallDayIndex({ days, requested: 'pampanga-interclub-day1', today: '2026-12-06' }), 0, '&day= wins on the day too');
+  assert.equal(wallDayIndex({ days, requested: 'no-such-day', today: '2026-12-06' }), 1, 'an unknown key is ignored');
+  assert.equal(wallDayIndex({ days: [], requested: null, today: '2026-12-06' }), null);
 });
