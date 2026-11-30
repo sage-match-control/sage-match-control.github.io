@@ -84,6 +84,18 @@ test('a match’s division comes from STANDINGSCSV’s division column', () => {
   assert.deepEqual([at(2).division, at(2).divisionLabel, at(2).cat], ['Prime', 'Prime', 'GPrime']);
 });
 
+test('on a day of two divisions a team’s name drops its own division (the chip says it); one division keeps it', () => {
+  const two = ['teamCode,teamName,totalPoints,totalOpponentPoints,quotient,bracket,division',
+    'SA1,Bangers Team 1 (Select),0,0,-,A,Select', 'SA2,Cabalen,0,0,-,A,Select',
+    'PA,Bangers Team 1 (Prime),0,0,-,Prime,Prime', 'PB,Skycourt (Rooftop),0,0,-,Prime,Prime'].join(NL);
+  const at = board([[1, 'SA1_1', 'SA2_1'], [2, 'PA_1', 'PB_1']], two);
+  assert.deepEqual([at(1).team1, at(1).team2, at(2).team1, at(2).team2], ['Bangers Team 1', 'Cabalen', 'Bangers Team 1', 'Skycourt (Rooftop)']);
+  assert.deepEqual([at(1).divisionLabel, at(2).divisionLabel], ['Select · A', 'Prime'], 'each keeps its chip');
+  const one = ['teamCode,teamName,totalPoints,totalOpponentPoints,quotient,bracket,division',
+    'A1,Aces (Choice),0,0,-,A,Choice', 'A3,Arrows,0,0,-,A,Choice'].join(NL);
+  assert.equal(board([[1, 'A1_1', 'A3_1']], one)(1).team1, 'Aces (Choice)');
+});
+
 test('a placeholder’s division comes from its slot: a bracket it names, or a division’s initial', () => {
   const at = board([[1, 'QF-1A_1', 'QF-2D_1'], [2, 'SF-S1_1', 'SF-S2_1'], [3, 'Fi-P1_1', 'Fi-P2_1'], [4, 'TB-P1_', 'TB-P2_'],
     [5, 'QF-SA1_1', 'QF-SD2_1'], [6, 'SF-PB_2', 'SF-PC_2']], DAY2_STANDINGS);
