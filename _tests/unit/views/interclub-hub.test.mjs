@@ -110,8 +110,40 @@ test('a team search: the name, the pairs, the summary card, then the matchup car
   const html = teamResultHTML(m, entry, new Set(), { summaryCard: true });
   const at = s => html.indexOf(s);
   assert.ok(at('<h2>') < at('ts-pairs') && at('ts-pairs') < at('team-summary') && at('team-summary') < at('class="tm-card'), 'name, pairs, card, matchups');
-  assert.match(html, /<span class="ts-pair-label" title="Women[^"]*">WD<\/span><span>Ana A1 &amp; Bea A1<\/span>/);
+  assert.match(html, /<span class="ts-pair-label" title="Women[^"]*">WD<\/span><span><button type="button" class="finder-link" data-finder-player="Ana A1">Ana A1<\/button> &amp; <button type="button" class="finder-link" data-finder-player="Bea A1">Bea A1<\/button><\/span>/,
+    'each pair\'s players open their own search');
+  assert.match(pairRosterHTML(m, 'A1'), /<span>Ana A1 &amp; Bea A1<\/span>/, 'without links, plain names');
   assert.doesNotMatch(teamResultHTML(m, entry, new Set(), {}), /team-summary|ts-pairs/);
+});
+
+test('a player search: the roster card\'s team name opens the team, every other player\'s name opens that player', () => {
+  num = 0;
+  const m = buildDayModel(day1Event(), { key: 'd1' }, { isLive: true, facilities: [{ name: 'F',
+    matchesCsv: [HEADER, ...mu('A1 v A2', 'A1', 'A2', WIN)].join(NL), standingsCsv: DAY1_STANDINGS,
+    rosterCsv: ['teamCode,player,level,gender', 'A1,Ana A1,Ch,W', 'A1,Carl A1,Ch,M'].join(NL) }] }, { alwaysLive: true });
+  const entry = buildTeamIndex(m).find(e => e.kind === 'player' && e.name === 'Carl A1');
+  const html = playerResultHTML(m, entry, new Set(), { summaryCard: true });
+  assert.match(html, /<div class="roster-head"><button type="button" class="rt-name finder-link" data-finder-team="A1">[^]*?Team A1<\/button>/);
+  assert.match(html, /data-finder-player="Ana A1">Ana A1<\/button>/);
+  assert.doesNotMatch(html, /data-finder-player="Carl A1"/, 'the searched player is not a link');
+  assert.match(html, /<li class="me"><span>Carl A1<\/span>/);
+});
+
+test('createTeams: a result\'s team or player name runs that search', () => {
+  const m = day1();
+  const resultsEl = fakeEl(), input = { ...fakeEl(), value: '' };
+  const runs = [];
+  const finder = { selection: null, refresh(){}, updateClear(){}, run(){ runs.push(finder.selection); } };
+  const teams = createTeams({ getModel: () => m, getFinder: () => finder, input, acList: fakeEl(), resultsEl, saveSearch(){}, onSearched: () => true });
+  teams.delegate.rebuildIndex();
+  fire(resultsEl, 'click', { target: target('[data-finder-team]', { finderTeam: 'A1' }) });
+  assert.equal(input.value, 'Team A1');
+  assert.deepEqual([runs[0].kind, runs[0].base], ['team', 'A1']);
+  fire(resultsEl, 'click', { target: target('[data-finder-player]', { finderPlayer: 'Ana A1' }) });
+  assert.equal(input.value, 'Ana A1');
+  assert.deepEqual([runs[1].kind, runs[1].name], ['player', 'Ana A1']);
+  fire(resultsEl, 'click', { target: target('[data-finder-player]', { finderPlayer: 'Nobody' }) });
+  assert.equal(runs.length, 2, 'a name the index does not know runs nothing');
 });
 
 test('a player search: the roster as today, then the team\'s summary card, then the player\'s matches', () => {

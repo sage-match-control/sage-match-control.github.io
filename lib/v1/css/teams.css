@@ -203,6 +203,15 @@ table.gt th.rk{ width:24px; text-align:center; padding-left:8px; padding-right:2
 
 .roster-list li.me{ font-weight:700; }
 
+/* A Match Finder result's team or player name that runs that search: text, faintly underlined so a phone shows it
+   can be tapped. */
+.finder-link{
+  background:none; border:0; padding:0; margin:0; font:inherit; color:inherit; text-align:left; cursor:pointer;
+  text-decoration:underline; text-decoration-color:var(--line); text-decoration-thickness:1px; text-underline-offset:3px;
+}
+.finder-link:hover, .finder-link:focus-visible{ text-decoration-color:currentColor; }
+.roster-head button.rt-name{ display:inline-block; }
+
 .roster-tags{ display:flex; gap:6px; flex:none; }
 .results-head .player-head{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 
