@@ -92,6 +92,28 @@ test('a playoff tiebreaker: the card and completedAt agree on every case', optio
   }
 });
 
+// The Pampanga Inter-Club's Prime matchup at the group stage (sage-docs/docs/specs/.../pampanga-interclub-year-end-2026-spec.md
+// §3, §5.2): WD, MD and the XD decider (_TB) in one matchUp, PA v PC; the decider is played only at 1-1, the same
+// rule as a playoff tiebreaker's.
+const primeCsv = ([a1, a2], [b1, b2], [c1, c2]) => [TEAM_HEADER,
+  `1,PA v PC,,1:10 PM,Court 1,PA_1,a,b,${a1},PC_1,c,d,${a2}`,
+  `2,PA v PC,,1:10 PM,Court 2,PA_2,e,f,${b1},PC_2,g,h,${b2}`,
+  `3,PA v PC,,1:35 PM,Court 1,PA_TB,a,f,${c1},PC_TB,c,h,${c2}`].join('\n');
+const PRIME_CASES = {
+  'nothing played': [primeCsv(['', ''], ['', ''], ['', '']), false],
+  '2-0, decider blank': [primeCsv([11, 5], [11, 9], ['', '']), true],
+  '0-2, decider blank': [primeCsv([5, 11], [9, 11], ['', '']), true],
+  '1-1, decider blank': [primeCsv([11, 5], [9, 11], ['', '']), false],
+  '1-1, decider played': [primeCsv([11, 5], [9, 11], [11, 8]), true],
+};
+
+test('a Prime group-stage decider: the card and completedAt agree on every case', options, () => {
+  for (const [label, [csv, complete]] of Object.entries(PRIME_CASES)) {
+    assert.equal(siteSaysComplete(csv), complete, `site: ${label}`);
+    assert.equal(server.facilityIsComplete(csv), complete, `server: ${label}`);
+  }
+});
+
 test('the played and BYE rules: the card and completedAt agree on every case', options, () => {
   for (const [label, csv] of Object.entries(CASES)) {
     assert.equal(siteSaysComplete(csv), server.facilityIsComplete(csv), label);
