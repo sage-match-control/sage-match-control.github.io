@@ -36,8 +36,18 @@ test('inter-club: the public table is # · Team · MU · M · PF · PA · PD, ra
 test('inter-club: Control Center\'s table shows both measures, PD then Q', () => {
   const m = modelOf(PLAYED());
   const html = groupTableHTML(m, 'A', m.standings, { bothMeasures: true });
-  assert.match(html, /<th class="num" title="Point differential \(PF − PA\)">PD<\/th><th class="num" title="Quotient \(PF ÷ PA\)">Q<\/th><\/tr>/);
-  assert.match(html, /<td class="q">\+26<\/td>\s*<td class="q">1\.897<\/td>/);
+  assert.match(html, /<th class="num" title="Point differential \(PF − PA\)">PD<span class="gt-q-sub"> · Q<\/span><\/th><th class="num gt-q-col" title="Quotient \(PF ÷ PA\)">Q<\/th><\/tr>/);
+  assert.match(html, /<td class="q">\+26<span class="gt-q-sub">1\.897<\/span><\/td>\s*<td class="q gt-q-col">1\.897<\/td>/);
+});
+
+test('inter-club: on a phone Control Center\'s last column is PD · Q, the quotient in small type under PD (§6.5)', () => {
+  // The quotient is in both places; the stylesheet shows one: its own column on a wider screen, under PD on a phone.
+  const m = modelOf(PLAYED());
+  const html = groupTableHTML(m, 'A', m.standings, { bothMeasures: true });
+  assert.equal((html.match(/class="gt-q-sub"/g) || []).length, 1 + 3, 'the header and each team\'s PD cell');
+  assert.equal((html.match(/gt-q-col/g) || []).length, 1 + 3, 'the Q header and each team\'s Q cell');
+  const pub = groupTableHTML(m, 'A', m.standings);
+  assert.doesNotMatch(pub, /gt-q-sub|gt-q-col/, 'the public table has one measure, nothing to stack');
 });
 
 test('inter-club with pointMeasure "quotient": the public table shows Q, and ranks by it', () => {

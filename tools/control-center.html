@@ -510,6 +510,53 @@
     .mc-tiles{grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr);}   /* one row, however many tiles */
     .mc-trouble-body{grid-template-columns:repeat(3, minmax(0,1fr)); gap:0 28px;}
   }
+  /* ---------- THE DESK'S WALL CARDS (sage-docs/docs/specs/.../pampanga-interclub-year-end-2026-spec.md §6.5) ----------
+     An event ranked "inter-club" only. The Wall screens tile opens the day's crowd and operator-board links under the
+     tiles; the Bracket progress card follows the standings wall, a row per bracket. */
+  .mc-walls{display:grid; gap:16px; grid-template-columns:minmax(0,1fr); align-items:start; min-width:0;}
+  button.mc-tile{font:inherit; text-align:left; width:100%;}
+  .mc-tile.mc-tile-toggle .mc-tile-title::after{content:"\00a0\25BE";}
+  .mc-tile.mc-tile-toggle[aria-expanded="true"]{border-color:var(--cork); background:var(--white);}
+  .mc-tile.mc-tile-toggle[aria-expanded="true"] .mc-tile-title::after{content:"\00a0\25B4";}
+  .mc-wall-links{margin-top:12px; display:grid; gap:8px; grid-template-columns:minmax(0,1fr);}
+  .mc-wall-links[hidden]{display:none;}
+  .mc-wall-link{display:flex; flex-direction:column; gap:2px; padding:10px 14px; border:1px solid rgba(20,38,60,.18); border-radius:10px; background:var(--paper-dim); color:var(--ink); text-decoration:none; min-width:0;}
+  .mc-wall-link:hover{border-color:var(--cork); background:var(--white);}
+  .mc-wall-link b{font-family:'Barlow Condensed',sans-serif; font-size:15px; letter-spacing:.03em; text-transform:uppercase;}
+  .mc-wall-link span{font-size:12px; color:var(--muted);}
+  .mc-wall-link code{font-size:11.5px; color:var(--ink); overflow-wrap:anywhere;}
+  .bp-sub{font-size:13px; color:var(--muted); margin:-4px 0 10px;}
+  .bp-section + .bp-section{margin-top:14px;}
+  .bp-section-title{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px; letter-spacing:.04em; text-transform:uppercase; margin:0 0 6px;}
+  .bp-rows{display:grid; gap:5px;}
+  .bp-row{
+    display:grid; grid-template-columns:22px minmax(0,1fr) auto; grid-template-areas:"label bar count" ". note note";
+    align-items:center; gap:4px 10px; padding:7px 10px; border:1px solid rgba(20,27,44,.1); border-radius:9px; background:var(--white);
+  }
+  .bp-row--wide{grid-template-columns:64px minmax(0,1fr) auto;}
+  .bp-label{grid-area:label; font-family:'Barlow Condensed',sans-serif; font-size:19px; font-weight:700;}
+  .bp-bar{grid-area:bar; height:9px; border-radius:5px; background:rgba(20,27,44,.08); overflow:hidden;}
+  .bp-bar span{display:block; height:100%; border-radius:5px; background:var(--ink);}
+  .bp-count{grid-area:count; font-size:12px; color:var(--muted); white-space:nowrap;}
+  .bp-note{grid-area:note; display:flex; align-items:center; gap:8px; font-size:13px; line-height:1.3; font-weight:600; color:var(--ink); min-width:0;}
+  .bp-note-text{flex:1 1 auto; min-width:0;}
+  .bp-row--in .bp-bar span{background:var(--green);}
+  .bp-row--type, .bp-row--tie{background:#FFF6E6; border:2px solid #E8A33A;}
+  .bp-row--type .bp-bar span, .bp-row--tie .bp-bar span{background:#E8A33A;}
+  .bp-row--type .bp-note, .bp-row--tie .bp-note{font-weight:700; color:#8A5200;}
+  .bp-done{flex:0 0 auto; min-height:34px; padding:0 12px; border:0; border-radius:7px; background:var(--ink); color:var(--white); font:700 13px 'Inter',sans-serif; cursor:pointer;}
+  .bp-done[aria-pressed="true"]{background:transparent; color:var(--muted); border:1px solid rgba(20,27,44,.25);}
+  /* Live Matches in two columns (drawLiveMatches' columns: 2) leaves the 920px column on a wide screen, so each court's
+     two teams have room: up to 1880px, centred on the page. */
+  @media (min-width:1200px){
+    #liveResults.live-two{width:min(1880px, calc(100vw - 60px)); margin-left:calc((100% - min(1880px, calc(100vw - 60px))) / 2);}
+  }
+  @media (min-width:900px){
+    .mc-walls{grid-column:1 / -1;}
+    .mc-wall-links{grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));}
+    .bp-row{grid-template-columns:22px minmax(0,1fr) auto minmax(0,1.6fr); grid-template-areas:"label bar count note";}
+    .bp-row--wide{grid-template-columns:64px minmax(0,1fr) auto minmax(0,1.6fr);}
+  }
   .golive-current{
     font-size:13px;
     line-height:1.5;
@@ -1393,6 +1440,19 @@
         </section>
       </div>
 
+      <!-- The desk's wall cards (pampanga-interclub-year-end-2026-spec.md §6.5), for an event ranked "inter-club":
+           Bracket progress follows the standings wall, a row per bracket of the round it shows. -->
+      <div class="mc-walls" id="mcWalls" style="display:none;">
+        <section class="mc-card" id="bracketProgressSection">
+          <div class="mc-label-row">
+            <label class="search-label" id="bracketProgressTitle">Bracket progress</label>
+            <span class="mc-info-wrap"><button type="button" class="mc-info" aria-label="About Bracket progress" aria-expanded="false" aria-describedby="tipBracketProgress">i</button><span class="mc-tip" role="tooltip" id="tipBracketProgress">A row per bracket of the round the standings TV shows. A finished bracket names who won and the slot to type them into in the workbook's Standings tab; <b>Done</b> ticks that reminder off in this browser. <b>Tied</b> is for the organiser's tiebreaker match.</span></span>
+          </div>
+          <p class="bp-sub" id="bracketProgressSub"></p>
+          <div id="bracketProgressBody"></div>
+        </section>
+      </div>
+
       <!-- The schedule board is a venue wall display, deliberately unlisted from
            the public pages — this is its only entry point, operators launch it
            from here and spectators never see a link to it. Tournament Hub just
@@ -1402,6 +1462,7 @@
       <section class="mc-card mc-open">
         <label class="search-label">Pages and tools</label>
         <div class="mc-tiles" id="orgScheduleRow"></div>
+        <div class="mc-wall-links" id="wallScreensPanel" hidden></div>
       </section>
 
       <!-- For when something is wrong: closed by default, remembered per browser
@@ -1557,6 +1618,8 @@ import { createCourtDialog } from '/lib/v1/views/court-dialog.js';
 import { createHubBar } from '/lib/v1/views/hub-bar.js';
 import { initialDayIndex, manilaIsoDate } from '/lib/v1/domain/initial-day.js';
 import { revealResults } from '/lib/v1/views/reveal.js';
+import { wallStandingsPlan, wallCourts } from '/lib/v1/domain/team-wall.js';
+import { bracketProgress, wallScreenLinks } from '/lib/v1/domain/bracket-progress.js';
 
 // ============================================================================
 // CONFIGURATION — platform-wide constants only. Everything event-specific
@@ -1826,6 +1889,10 @@ const teams = createTeams({
   rowNotes: lineupWarnHTML,
   expandAllClass: 'organizer-secondary-btn',
   bothMeasures: true,
+  // A day with a second round robin or two divisions (the Pampanga Inter-Club) shows the Hub's round or division tabs
+  // and the dropdown under them; every other team day has neither and keeps its one view (domain/team-stages.js).
+  standingsTabs: true,
+  storageKey: 'sage.cc.standings',
   onTabsChanged: () => { if(typeof syncViewTabsScroll === 'function') syncViewTabsScroll(); },
 });
 // Match Finder (lib/v1/views/finder.js): the pair index, the search box with its suggestions, the results.
@@ -2530,6 +2597,7 @@ function facilityStatusProgressHTML(name){
 // (facilityExtras) and a team event's own rows (liveRow).
 function drawLiveMatches(){
   const team = CURRENT_TYPE === 'team';
+  liveResultsEl.classList.toggle('live-two', interClubEvent());
   Live.renderLiveMatches(MODEL, {
     boardEl: liveBoardEl, metaEl: liveBoardMetaEl,
     extrasEl: facilityProgressEl,
@@ -2542,6 +2610,9 @@ function drawLiveMatches(){
     // A done court (its match's scores in, still on the court) counts apart from the courts in play; its
     // court cell's hint reads "✎ Next match" (courtCellDeco).
     countDone: true,
+    // An 18-court day's courts in two columns, 1-9 beside 10-18, so all of them fit a 1920x1080 screen
+    // (pampanga-interclub-year-end-2026-spec.md §6.3); one column on a narrow screen.
+    columns: interClubEvent() ? 2 : undefined,
   });
 }
 
@@ -3461,11 +3532,105 @@ function renderScheduleLauncher(){
     (currentAuthToken() && attConsoleSetting()
       ? tile(`${base}schedule?staff=1`, 'Open schedule (staff view)', 'Who is not in yet, for this browser only')
       : '') +
+    // The crowd walls and the operator board, for this day (pampanga-interclub-year-end-2026-spec.md §6.1): the tile opens
+    // their links under the tiles (renderWallScreens).
+    (interClubEvent()
+      ? `<button type="button" class="mc-tile mc-tile-toggle" id="wallScreensTile" aria-expanded="${WALL_SCREENS_OPEN}" aria-controls="wallScreensPanel">` +
+        `<span class="mc-tile-title">Wall screens</span><span class="mc-tile-sub">The four crowd links and the operator board, for this day</span></button>`
+      : '') +
     tile(base, 'Open Tournament Hub', 'What players and spectators see') +
     tile(scoresheetHref, 'Open scoresheet generator', day ? `Printable scoresheets for ${escapeHtml(day.label)}` : 'Printable scoresheets') +
     tile(prizeDrawHref, 'Open prize draw', 'Lucky Dink: raffles and door prizes') +
     // The wall clock carries the event's name as its label; its other settings stay the browser's own.
     tile(clockHref, 'Open clock', 'A full-screen clock for a spare screen');
+  renderWallScreens();
+}
+
+// ---- The desk's wall cards (sage-docs/docs/specs/.../pampanga-interclub-year-end-2026-spec.md §6.5, §7.12) ----
+// For an event ranked "inter-club" (events.json teamRanking): the Wall screens tile's links and the Bracket progress
+// card, redrawn with every snapshot (renderOrganizerStatus) and every day switch.
+function interClubEvent(){ return !!CURRENT_EVENT_CONFIG && CURRENT_EVENT_CONFIG.teamRanking === 'inter-club'; }
+// The model of the day on screen, or null while another day's is still the one loaded.
+function currentDayModel(){
+  const day = currentDayIndex !== null ? DAYS[currentDayIndex] : null;
+  return day && MODEL && MODEL.day && MODEL.day.key === day.key && MODEL.team ? MODEL : null;
+}
+let WALL_SCREENS_OPEN = false;
+const wallScreensPanelEl = document.getElementById('wallScreensPanel');
+function renderWallScreens(){
+  if(!wallScreensPanelEl) return;
+  const day = currentDayIndex !== null ? DAYS[currentDayIndex] : null;
+  const on = interClubEvent() && !!day && WALL_SCREENS_OPEN;
+  wallScreensPanelEl.hidden = !on;
+  if(!on){ wallScreensPanelEl.innerHTML = ''; return; }
+  const model = currentDayModel();
+  const courts = model ? wallCourts(model).flat().length : 0;
+  const links = wallScreenLinks(pagesPathOf(CURRENT_EVENT_KEY), day.key, courts || 18);
+  wallScreensPanelEl.innerHTML = links.map(l =>
+    `<a class="mc-wall-link" target="_blank" rel="noopener" href="${escapeHtml(l.href)}"><b>${escapeHtml(l.title)}</b><span>${escapeHtml(l.sub)}</span><code>${escapeHtml(l.href)}</code></a>`).join('');
+}
+document.addEventListener('click', e => {
+  const tileBtn = e.target.closest('#wallScreensTile');
+  if(!tileBtn) return;
+  WALL_SCREENS_OPEN = !WALL_SCREENS_OPEN;
+  tileBtn.setAttribute('aria-expanded', String(WALL_SCREENS_OPEN));
+  renderWallScreens();
+});
+
+// The Done ticks, per browser: the doneKeys (domain/bracket-progress.js) ticked off for each event's day.
+const bpDoneStore = dayKey => `sage.bracketDone.${CURRENT_EVENT_KEY}.${dayKey}`;
+function loadBpDone(dayKey){ try{ return new Set(JSON.parse(localStorage.getItem(bpDoneStore(dayKey)) || '[]')); } catch(e){ return new Set(); } }
+function saveBpDone(dayKey, set){ try{ localStorage.setItem(bpDoneStore(dayKey), JSON.stringify([...set])); } catch(e){} }
+const mcWallsEl = document.getElementById('mcWalls');
+const bracketProgressTitleEl = document.getElementById('bracketProgressTitle');
+const bracketProgressSubEl = document.getElementById('bracketProgressSub');
+const bracketProgressBodyEl = document.getElementById('bracketProgressBody');
+// What the standings wall shows now: the plan the Bracket progress card follows (team-wall.js).
+function standingsWallPlan(model){ return wallStandingsPlan(model); }
+function bracketRowHTML(row, ticked){
+  const pct = row.total ? Math.round(row.done / row.total * 100) : 0;
+  const finished = row.state === 'in' || row.state === 'type' || row.state === 'tie';
+  const state = row.state === 'type' && ticked ? 'in' : row.state;
+  const done = row.state === 'type'
+    ? `<button type="button" class="bp-done" data-bp-done="${escapeHtml(row.doneKey)}" aria-pressed="${ticked}">${ticked ? 'Done ✓' : 'Done'}</button>` : '';
+  const note = finished ? `<span class="bp-note"><span class="bp-note-text">${escapeHtml(row.state === 'type' && ticked ? row.tickedText : row.text)}</span>${done}</span>` : '';
+  return `<div class="bp-row bp-row--${state}${row.label.length > 2 ? ' bp-row--wide' : ''}">` +
+    `<span class="bp-label">${escapeHtml(row.label)}</span>` +
+    `<span class="bp-bar" role="img" aria-label="${row.done} of ${row.total} ${row.unit}"><span style="width:${finished ? 100 : pct}%"></span></span>` +
+    `<span class="bp-count">${row.done} of ${row.total}</span>${note}</div>`;
+}
+function renderBracketProgress(){
+  if(!mcWallsEl) return;
+  const model = interClubEvent() ? currentDayModel() : null;
+  const sections = model ? bracketProgress(model, standingsWallPlan(model)) : null;
+  mcWallsEl.style.display = sections ? '' : 'none';
+  if(!sections){ if(bracketProgressBodyEl) bracketProgressBodyEl.innerHTML = ''; return; }
+  const ticked = loadBpDone(model.day.key);
+  const shows = sec => `${sec.fixed ? 'set to' : 'Auto, showing'} ${sec.title.replace(/^.* · /, '')}`;
+  if(sections.length === 1){
+    bracketProgressTitleEl.textContent = `Bracket progress · ${sections[0].title}`;
+    bracketProgressSubEl.textContent = `Follows the Standings TV: ${shows(sections[0])}`;
+  } else {
+    bracketProgressTitleEl.textContent = 'Bracket progress';
+    bracketProgressSubEl.textContent = 'Follows the Standings TV, each half on its own';
+  }
+  bracketProgressBodyEl.innerHTML = sections.map(sec =>
+    `<div class="bp-section">${sections.length > 1 ? `<h4 class="bp-section-title">${escapeHtml(sec.division)} · ${escapeHtml(shows(sec))}</h4>` : ''}` +
+    `<div class="bp-rows">${sec.rows.length ? sec.rows.map(r => bracketRowHTML(r, !!r.doneKey && ticked.has(r.doneKey))).join('') : '<p class="organizer-hint">Nothing to show yet.</p>'}</div></div>`).join('');
+}
+if(bracketProgressBodyEl) bracketProgressBodyEl.addEventListener('click', e => {
+  const btn = e.target.closest('[data-bp-done]');
+  const model = currentDayModel();
+  if(!btn || !model) return;
+  const set = loadBpDone(model.day.key);
+  const key = btn.dataset.bpDone;
+  if(set.has(key)) set.delete(key); else set.add(key);
+  saveBpDone(model.day.key, set);
+  renderBracketProgress();
+});
+function renderWallCards(){
+  renderWallScreens();
+  renderBracketProgress();
 }
 
 // Never written into this file. Holds { token, expiresAt } from a successful
@@ -4083,6 +4248,7 @@ const orgStatusBox = document.getElementById('orgStatusBox');
 function renderOrganizerStatus(){
   renderGoLiveControl();
   renderScorerLinks();
+  renderWallCards();
   if(!orgStatusBox) return;
   // Whether this console is receiving pushed snapshots or polling GitHub.
   // Re-rendered on each push (onSnapshot) and on every poll, which covers a

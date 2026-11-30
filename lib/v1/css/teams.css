@@ -619,6 +619,14 @@ table.gt th.rk{ width:24px; text-align:center; padding-left:8px; padding-right:2
 .ts-tabbed .section-caption{ margin-top:18px; }
 /* The row Match Finder's summary card opened Standings on. */
 table.gt tr.ts-marked td{ background:color-mix(in srgb, var(--green) 22%, transparent); }
+/* Both measures (Control Center, sage-docs/docs/specs/.../pampanga-interclub-year-end-2026-spec.md §6.5): the quotient
+   in its own column, and on a phone in small grey type under PD instead, so the table fits 390px ("PD · Q"). */
+.gt-q-sub{ display:none; }
+@media (max-width:520px){
+  table.gt .gt-q-col{ display:none; }
+  table.gt td .gt-q-sub{ display:block; font-size:11px; font-weight:500; color:var(--muted); }
+  table.gt th .gt-q-sub{ display:inline; }
+}
 
 /* ---------- TEAM SUMMARY CARD (views/team-summary.js) ----------
    The pair summary's look (css/finder.css .pair-summary, .ps-*), with links into Standings. */

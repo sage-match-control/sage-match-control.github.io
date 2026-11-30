@@ -285,3 +285,22 @@ test('a team event’s own live row has the tab in its strip and the same done s
   assert.match(done, /<span class="live-done-note">Done<\/span>/);
   assert.match(done, /<tr class="live-match-row live-done">/);
 });
+
+// ---- columns: Control Center's Live Matches in two columns (pampanga-interclub-year-end-2026-spec.md §6.3) ----
+
+test('columns: 2 lays a facility\'s courts out in two tables, the first half of the courts beside the second', () => {
+  const rows18 = Array.from({ length: 18 }, (_, i) => row(i + 1, '', i + 1, `ND_${2 * i + 1}`, 'a', 'b', '', `ND_${2 * i + 2}`, 'c', 'd', ''));
+  const m = model([{ name: 'Main', rows: rows18 }]);
+  const [[name, rows]] = [...buildFacilityCourtGroups(m)];
+  const html = facilityTableHTML(name, rows, m, { columns: 2 });
+  assert.match(html, /^\s*<div class="live-cols">/);
+  const tables = html.split('<table class="live-table">').slice(1);
+  assert.equal(tables.length, 2);
+  const courtsIn = t => [...t.matchAll(/<td class="live-court-cell[^"]*"[^>]*>(?:<span[^>]*><\/span>)?(\d+)/g)].map(x => +x[1]);
+  assert.deepEqual(courtsIn(tables[0]), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(courtsIn(tables[1]), [10, 11, 12, 13, 14, 15, 16, 17, 18]);
+  assert.equal(facilityTableHTML(name, rows, m, { columns: 1 }), facilityTableHTML(name, rows, m, {}), 'one column is the board as before');
+  const el = { innerHTML: '', querySelectorAll: () => [] };
+  renderLiveMatches(m, { boardEl: el, columns: 2 });
+  assert.equal((el.innerHTML.match(/<table class="live-table">/g) || []).length, 2);
+});
