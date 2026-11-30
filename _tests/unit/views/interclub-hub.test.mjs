@@ -215,3 +215,18 @@ test('a played matchup card shows each side\'s PD, not the quotient; Control Cen
   const cc = matchupCardHTML(m, mu, {}, new Set(), { bothMeasures: true });
   assert.ok(cc.includes('<div class="tm-stats">PF&nbsp;33 · PA&nbsp;12 · PD&nbsp;+21 · Q&nbsp;2.7500</div>'), 'Control Center: both');
 });
+
+// ---- the key above the tables ---------------------------------------------------------------------------------
+
+test('the one-line key for the short labels sits above the bracket tables, in every view that has it', () => {
+  const before = (html, label) => {
+    const key = html.indexOf('class="gt-key"');
+    assert.ok(key >= 0, `${label}: has the key`);
+    assert.ok(key < html.indexOf('class="group-card"'), `${label}: the key comes before the first table`);
+  };
+  before(teamStandingsTabsHTML(day1(), { tab: 'round1', choice: 'all' }), 'Round 1, all brackets');
+  before(teamStandingsTabsHTML(day1(), { tab: 'round1', choice: 'A' }), 'Round 1, one bracket');
+  before(teamStandingsTabsHTML(day1(), { tab: 'round2', choice: 'all' }), 'Round 2, all brackets');
+  before(teamStandingsTabsHTML(day1(), { tab: 'round2', choice: '1' }), 'Round 2, one bracket');
+  before(teamStandingsHTML(day1(), {}), 'the untabbed standings');
+});
