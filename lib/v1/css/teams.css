@@ -588,3 +588,57 @@ table.gt th.rk{ width:24px; text-align:center; padding-left:8px; padding-right:2
    table and the playoff cards, at a readable width instead of stretching across the page, where the numbers
    drift far from the team names. Several brackets keep the full width their grid needs. */
 .team-standings.one-bracket{ max-width:720px; margin:0 auto; }
+
+/* ---------- STANDINGS IN TABS (views/teams.js teamStandingsTabsHTML; sage-docs/docs/specs/.../pampanga-interclub-year-end-2026-spec.md §6.4, §6.6) ----------
+   The Pampanga Inter-Club's Hub: Round 1 · Round 2 · Playoffs (or a tab per division) and the dropdown under them. */
+.ts-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin:0 0 18px; }
+.ts-tabs{ display:flex; flex-wrap:wrap; gap:6px; }
+.ts-tab{
+  font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+  padding:8px 16px; border-radius:100px; border:1px solid var(--line); background:var(--white); color:var(--ink); cursor:pointer;
+}
+.ts-tab:hover{ border-color:var(--green-dark); }
+.ts-tab.active{ background:var(--navy); border-color:var(--navy); color:var(--white); }
+.ts-choice{ display:flex; align-items:center; gap:8px; }
+.ts-choice span{ font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.ts-choice select{
+  font:600 14px 'Inter',sans-serif; color:var(--ink); background:var(--white);
+  border:1px solid var(--line); border-radius:10px; padding:8px 10px; min-width:150px; cursor:pointer;
+}
+.ts-choice select:focus{ outline:2px solid var(--green-dark); outline-offset:1px; }
+/* A W–L figure stays on one line ("4–0", not "4–" over "0") on a phone. */
+.ts-tabbed table.gt td.num{ white-space:nowrap; }
+.ts-tabbed > .group-grid.ts-one{ grid-template-columns:minmax(0,1fr); max-width:720px; }
+/* Where a single bracket's teams go, and who is in each slot now. */
+.ts-advance{ max-width:720px; margin:12px 0 4px; padding:10px 14px; border:1px dashed var(--line); border-radius:12px; background:var(--white); }
+.ts-advance-title{ font-weight:700; font-size:14px; color:var(--ink); margin-bottom:4px; }
+.ts-advance ul{ list-style:none; margin:0; padding:0; }
+.ts-advance li{ display:flex; gap:10px; align-items:baseline; font-size:13px; padding:2px 0; }
+.ts-advance i{ color:var(--muted); }
+.ts-slot{ font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:.04em; color:var(--ink-soft); min-width:110px; }
+.ts-tabbed .section-caption{ margin-top:18px; }
+/* The row Match Finder's summary card opened Standings on. */
+table.gt tr.ts-marked td{ background:color-mix(in srgb, var(--green) 22%, transparent); }
+
+/* ---------- TEAM SUMMARY CARD (views/team-summary.js) ----------
+   The pair summary's look (css/finder.css .pair-summary, .ps-*), with links into Standings. */
+.team-summary .ts-standing{
+  display:block; width:100%; text-align:left; font:inherit; color:inherit;
+  background:none; border:0; padding:0; margin:0; cursor:default;
+}
+.team-summary button.ts-standing{ cursor:pointer; }
+.team-summary .ts-see{ display:block; margin-top:6px; font-size:12px; font-weight:700; color:var(--ink); text-decoration:underline; text-underline-offset:2px; }
+.team-summary button.ts-standing:hover .ts-see{ color:var(--green-dark); }
+.team-summary .ts-round{ width:100%; text-align:left; font:inherit; font-size:13px; color:inherit; background:none; border:0; padding:6px 0; }
+.team-summary button.ts-round{ cursor:pointer; }
+.team-summary button.ts-round:hover .ps-round-name{ text-decoration:underline; }
+.team-summary .ps-next span strong{ font-weight:800; }
+.ps-res--upcoming, .ps-res--level{ background:var(--paper-dim); color:var(--ink); }
+.ts-stats{ grid-template-columns:repeat(5, minmax(0,1fr)); }
+/* The team's pairs, as its matches name them. */
+.ts-pairs .roster-list li{ justify-content:flex-start; gap:10px; }
+.ts-pair-label{
+  flex:none; min-width:74px; font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700;
+  letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);
+}
+.ts-decider{ color:var(--muted); font-style:italic; }
