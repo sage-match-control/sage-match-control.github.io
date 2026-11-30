@@ -158,14 +158,17 @@ header.hero{ box-shadow:0 24px 60px -28px color-mix(in srgb, var(--navy-deep) 45
 .roster-actions button:hover{ border-color:var(--green-dark); }
 
 /* ==== Pampanga Inter-Club: the organiser in the footer ==== */
-/* The Daily Rally badge over the organiser's line (spec §4, Q17), above the event line every Hub ends with. */
+/* The Daily Rally badge and the presenter's, Dr. Daily's, over the organiser's line (spec §4, Q17), above the
+   event line every Hub ends with. Dr. Daily's logo is a full purple square, so its corners are rounded. */
 .footer-organiser{
   display:flex; flex-direction:column; align-items:center; gap:8px;
   margin:0 auto 14px; padding:0 16px;
   font-family:'Barlow Condensed',sans-serif; font-weight:700;
   font-size:13px; letter-spacing:.1em; text-transform:uppercase;
 }
+.footer-badges{ display:flex; align-items:center; justify-content:center; gap:16px; }
 .footer-badge{ width:72px; height:72px; object-fit:contain; }
+.footer-badge-sponsor{ border-radius:14px; }
 
 /* The title is the pubmat's title graphic (assets/title.webp): the paddle, the ball and the stacked title on the
    pubmat's cream, as a panel on the charcoal hero. Its words stay in the <h1> for screen readers, hidden from view.
@@ -264,7 +267,10 @@ h1.title.title-art img{
 
 <footer>
   <div class="footer-organiser">
-    <img class="footer-badge" src="assets/daily-rally.webp" alt="Daily Rally Pickleball Club" />
+    <div class="footer-badges">
+      <img class="footer-badge" src="assets/daily-rally.webp" alt="Daily Rally Pickleball Club" />
+      <img class="footer-badge footer-badge-sponsor" src="assets/dr-daily.webp" alt="Dr. Daily" />
+    </div>
     <span>Organised by Daily Rally &middot; presented by Dr. Daily</span>
   </div>
   Pampanga Pickleball Club Inter-Club Tournament Year-End 2026 &middot; December 5–6, 2026 &middot; Pampanga Pickleball Center<br>
