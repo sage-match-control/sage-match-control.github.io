@@ -166,11 +166,16 @@ test('the card: the division, the round and bracket, the rank, the stats with th
   assert.match(html, /Finished 1st of 2 · into Round 2/);
 });
 
-test('a Prime team\'s card shows match points, and its pairs end with the decider\'s line', () => {
+test('a Prime team\'s card shows match points, and its pairs are WD and MD alone, with no decider line', () => {
   const m = day2();
   assert.match(teamSummaryHTML(m, 'PA'), /<small>Match pts<\/small><b>3<\/b>/);
   assert.deepEqual(teamPairs(m, 'PA').map(p => p.players), [['Ana PA', 'Bea PA'], ['Carl PA', 'Dan PA']], 'the decider is not a fixed pair');
-  assert.match(pairRosterHTML(m, 'PA'), /<span class="ts-pair-label">XD decider<\/span><span>Any one man and one woman, at 1–1<\/span>/);
+  const pairs = pairRosterHTML(m, 'PA');
+  assert.equal((pairs.match(/<li>/g) || []).length, 2);
+  assert.doesNotMatch(pairs, /decider|Any one man/i);
+  // A decider's players are still found by name, with the decider among their matches.
+  const gil = buildTeamIndex(m).find(e => e.kind === 'player' && e.name === 'Gil PA');
+  assert.ok(gil && gil.matchNums.length === 1, 'the decider is the player\'s match');
 });
 
 test('before the day goes live the card is the next-matchup block alone', () => {
