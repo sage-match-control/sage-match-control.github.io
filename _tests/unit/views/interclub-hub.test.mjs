@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildDayModel } from '../../../lib/v1/domain/model.js';
 import { eventConfigFrom } from '../../../lib/v1/data/registry.js';
-import { teamStandingsTabsHTML, teamStandingsHTML, groupTableHTML, teamResultHTML, playerResultHTML, buildTeamIndex, createTeams } from '../../../lib/v1/views/teams.js';
+import { teamStandingsTabsHTML, teamStandingsHTML, groupTableHTML, teamResultHTML, playerResultHTML, buildTeamIndex, createTeams, matchupCardHTML } from '../../../lib/v1/views/teams.js';
 import { teamSummaryHTML, pairRosterHTML, teamPairs } from '../../../lib/v1/views/team-summary.js';
 
 const NL = String.fromCharCode(10);
@@ -201,4 +201,17 @@ test('createTeams: the tabs, the dropdown and the rows work, the choice is remem
   assert.match(standingsEl.innerHTML, /<option value="A" selected>/);
   assert.match(standingsEl.innerHTML, /<tr class="rr-open ts-marked" data-team="A1"/);
   delete globalThis.localStorage;
+});
+
+// ---- a matchup card's stats line (§5.4: the event's measure in public, both in Control Center) ---------------------
+
+test('a played matchup card shows each side\'s PD, not the quotient; Control Center\'s shows both', () => {
+  const m = day1();
+  const mu = m.team.matchups.find(x => x.matchUp === 'A1 v A2');
+  const pub = matchupCardHTML(m, mu);
+  assert.ok(pub.includes('<div class="tm-stats">PF&nbsp;33 · PA&nbsp;12 · PD&nbsp;+21</div>'), 'A1: +21');
+  assert.ok(pub.includes('<div class="tm-stats">PF&nbsp;12 · PA&nbsp;33 · PD&nbsp;−21</div>'), 'A2: −21');
+  assert.doesNotMatch(pub, /Q&nbsp;/);
+  const cc = matchupCardHTML(m, mu, {}, new Set(), { bothMeasures: true });
+  assert.ok(cc.includes('<div class="tm-stats">PF&nbsp;33 · PA&nbsp;12 · PD&nbsp;+21 · Q&nbsp;2.7500</div>'), 'Control Center: both');
 });
