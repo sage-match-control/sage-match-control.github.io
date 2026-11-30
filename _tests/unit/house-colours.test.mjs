@@ -25,9 +25,12 @@ const PAGES = [
   'events/generation-cup-2026/schedule.html',
   'events/generation-cup-2026/index.html',
   'events/pampanga-interclub-2026/schedule.html',
+  'events/pampanga-interclub-2026/index.html',
+  'events/pampanga-interclub-2026/scorer.html',
+  'events/pampanga-interclub-2026/attendance.html',
 ];
 
-const TEAM_HUBS = ['_templates/team-tournament-template/index.html', 'events/archives/ladies-dink-2026/index.html'];
+const TEAM_HUBS = ['_templates/team-tournament-template/index.html', 'events/archives/ladies-dink-2026/index.html', 'events/pampanga-interclub-2026/index.html'];
 
 // The engine's outline for a team's mark is a fixed dark green, not one of the house tokens, so the check below
 // doesn't see it. A re-skinned team event needs it in its own colours (the Millennium Invitational overrode it by hand).
