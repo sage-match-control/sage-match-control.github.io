@@ -1825,6 +1825,7 @@ const teams = createTeams({
   cardBadges: lineupCardBadges,
   rowNotes: lineupWarnHTML,
   expandAllClass: 'organizer-secondary-btn',
+  bothMeasures: true,
   onTabsChanged: () => { if(typeof syncViewTabsScroll === 'function') syncViewTabsScroll(); },
 });
 // Match Finder (lib/v1/views/finder.js): the pair index, the search box with its suggestions, the results.

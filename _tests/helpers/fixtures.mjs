@@ -131,7 +131,7 @@ export function eventConfig(eventKey) {
     pairs: e.display && e.display.pairs ? numberRepeatedPairs(e.display.pairs) : PAIRS,
     scoreEntry: e.scoreEntry,
     attendance: e.attendance,
-    teamScoring: e.teamScoring === 'games' ? 'games' : 'points',
+    teamScoring: e.teamScoring === 'games' || (e.teamScoring === undefined && e.teamRanking === 'inter-club') ? 'games' : 'points',
     scoring: e.scoring ? { to: e.scoring.to ?? 11, winBy: e.scoring.winBy, podiumWinBy: e.scoring.podiumWinBy ?? e.scoring.winBy } : null,
     teamColors: (e.display && e.display.teamColors) || {},
     seedLabels: (e.display && e.display.seedLabels) || {},
@@ -140,6 +140,8 @@ export function eventConfig(eventKey) {
     headToHeadQuotient: e.headToHeadQuotient !== false,
     round2: e.round2 || {},
     divisionColors: e.divisions || {},
+    pointMeasure: e.pointMeasure === 'differential' ? 'differential' : 'quotient',
+    teamRanking: e.teamRanking === 'inter-club' ? 'inter-club' : null,
   };
 }
 
