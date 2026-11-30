@@ -56,6 +56,7 @@ html,body{background:var(--navy-deep)}
 .brand-name{font-family:'Archivo Black'; font-size:.78in; letter-spacing:.02em}
 .brand-sub{font-family:'Barlow Condensed'; font-weight:600; font-size:.4in; letter-spacing:.24em; color:var(--lime); margin-top:.1in}
 
+.event-art[hidden], .event-logo[hidden], .brand-x[hidden]{display:none}
 h1{
   font-family:'Archivo Black'; font-weight:400; line-height:.9;
   font-size:2.2in; letter-spacing:-.005em; margin-top:.55in;
@@ -169,15 +170,22 @@ body:not(.panel-only) > .qr-panel{display:none}
   </svg>
 
   <header class="header">
-    <div class="brand">
-      <div class="logo-tile"><img src="../../assets/logo.png" alt=""></div>
-      <div class="brand-text">
-        <div class="brand-name">S.A.G.E.</div>
-        <div class="brand-sub">MATCH CONTROL EXPERTS</div>
+    <div class="header-row">
+      <img class="event-art" id="event-art" alt="" hidden>
+      <div class="header-titles">
+        <div class="brand">
+          <img class="event-logo" id="event-logo" alt="" hidden>
+          <span class="brand-x" hidden>&times;</span>
+          <div class="logo-tile"><img src="../../assets/logo.png" alt=""></div>
+          <div class="brand-text">
+            <div class="brand-name">S.A.G.E.</div>
+            <div class="brand-sub">MATCH CONTROL EXPERTS</div>
+          </div>
+        </div>
+        <h1>TOURNAMENT<span class="hub">HUB</span></h1>
       </div>
     </div>
-    <h1>TOURNAMENT<span class="hub">HUB</span></h1>
-    <p class="lede">Your matches, <b>live scores</b> and <b>standings</b> — right on your phone.</p>
+    <p class="lede" data-copy="lede">Your matches, <b>live scores</b> and <b>standings</b> — right on your phone.</p>
   </header>
 
   <section class="hero">
@@ -187,27 +195,27 @@ body:not(.panel-only) > .qr-panel{display:none}
         <div class="phone"><div class="screen">
           <div class="status dark"><span>12:47</span><span class="bars"><i style="height:.07in"></i><i style="height:.1in"></i><i style="height:.13in"></i><i style="height:.16in"></i></span></div>
           <div class="island"></div>
-          <img src="shots/hub-live.png" alt="">
+          <img src="shots/hub-live.png" data-shot="hub-live" alt="">
         </div></div>
-        <div class="caption"><h3>LIVE MATCHES</h3><p>Every court in play, right now</p></div>
+        <div class="caption"><h3 data-copy="live-title">LIVE MATCHES</h3><p data-copy="live-text">Every court in play, right now</p></div>
       </div>
 
       <div class="phone-wrap mid">
         <div class="phone"><div class="screen">
           <div class="status light"><span>12:47</span><span class="bars"><i style="height:.07in"></i><i style="height:.1in"></i><i style="height:.13in"></i><i style="height:.16in"></i></span></div>
           <div class="island"></div>
-          <img src="shots/hub-finder.png" alt="">
+          <img src="shots/hub-finder.png" data-shot="hub-finder" alt="">
         </div></div>
-        <div class="caption"><h3>MATCH FINDER</h3><p>Your whole day, in order</p></div>
+        <div class="caption"><h3 data-copy="finder-title">MATCH FINDER</h3><p data-copy="finder-text">Your whole day, in order</p></div>
       </div>
 
       <div class="phone-wrap right">
         <div class="phone"><div class="screen">
           <div class="status light"><span>12:47</span><span class="bars"><i style="height:.07in"></i><i style="height:.1in"></i><i style="height:.13in"></i><i style="height:.16in"></i></span></div>
           <div class="island"></div>
-          <img src="shots/hub-standings.png" alt="">
+          <img src="shots/hub-standings.png" data-shot="hub-standings" alt="">
         </div></div>
-        <div class="caption"><h3>STANDINGS</h3><p>Updated after every match</p></div>
+        <div class="caption"><h3 data-copy="standings-title">STANDINGS</h3><p data-copy="standings-text">Updated after every match</p></div>
       </div>
     </div>
   </section>
@@ -215,9 +223,9 @@ body:not(.panel-only) > .qr-panel{display:none}
   <section class="bottom">
     <div class="steps">
       <div class="steps-title">HOW IT WORKS</div>
-      <div class="step"><div class="step-num">1</div><div><h4>Scan the QR code</h4><p>It opens in your phone's browser.</p></div></div>
-      <div class="step"><div class="step-num">2</div><div><h4>Type your name</h4><p>Match Finder lists every match you play, in order.</p></div></div>
-      <div class="step"><div class="step-num">3</div><div><h4>Follow it live</h4><p>Scores, courts and standings update by themselves.</p></div></div>
+      <div class="step"><div class="step-num">1</div><div><h4 data-copy="step1-title">Scan the QR code</h4><p data-copy="step1-text">It opens in your phone's browser.</p></div></div>
+      <div class="step"><div class="step-num">2</div><div><h4 data-copy="step2-title">Type your name</h4><p data-copy="step2-text">Match Finder lists every match you play, in order.</p></div></div>
+      <div class="step"><div class="step-num">3</div><div><h4 data-copy="step3-title">Follow it live</h4><p data-copy="step3-text">Scores, courts and standings update by themselves.</p></div></div>
       <div class="badges"><span class="badge">NO APP</span><span class="badge">NO LOGIN</span><span class="badge">FREE</span></div>
     </div>
     <div class="qr-slot" id="qr-slot"></div>
@@ -236,11 +244,31 @@ body:not(.panel-only) > .qr-panel{display:none}
 <script>
 // render.mjs sets window.PUBMAT before the page loads, read from the event's
 // own index.html:
-//   { mode: 'board' | 'blank' | 'panel', name, when, url, qr }
+//   { mode: 'board' | 'blank' | 'panel', name, when, url, qr, look? }
+// look is an event's own board (events/<event-key>/board.json, see README.md),
+// every path in it already a URL: { css?, shots?, art?, logo?, copy?: { key: html } }.
 // Opened by hand, the page shows the board with a placeholder panel.
 (function(){
   const cfg = window.PUBMAT || { mode:'board', name:'Event Name', when:'Date · Venue', url:'sage-match-control.github.io', qr:'' };
+  const look = cfg.look || {};
   const panel = document.getElementById('qr-panel');
+  const waits = [];
+  if(look.css){
+    const link = Object.assign(document.createElement('link'), { rel:'stylesheet', href:look.css });
+    waits.push(new Promise(r => { link.onload = r; link.onerror = r; }));
+    document.head.appendChild(link);
+    document.body.classList.add('event-look');
+  }
+  const show = (id, src) => { const el = document.getElementById(id); el.src = src; el.hidden = false; waits.push(el.decode().catch(() => {})); return el; };
+  if(look.art) show('event-art', look.art);
+  if(look.logo){ show('event-logo', look.logo); document.querySelector('.brand-x').hidden = false; }
+  if(look.shots) document.querySelectorAll('[data-shot]').forEach(img => { img.src = look.shots + '/' + img.dataset.shot + '.png'; waits.push(img.decode().catch(() => {})); });
+  // The copy is this repo's own board.json, so it may carry <b> like the lede does
+  for(const [key, html] of Object.entries(look.copy || {})){
+    const el = document.querySelector('[data-copy="' + key + '"]');
+    if(!el) throw new Error('board.json copy: no [data-copy="' + key + '"] on the board');
+    el.innerHTML = html;
+  }
   document.getElementById('qr-event').textContent = cfg.name;
   document.getElementById('qr-when').textContent = cfg.when;
   document.getElementById('qr-url').textContent = cfg.url;
@@ -258,7 +286,7 @@ body:not(.panel-only) > .qr-panel{display:none}
       box.style.fontSize = size.toFixed(2) + 'in';
     }
   }
-  document.fonts.ready.then(() => {
+  Promise.all([document.fonts.ready, ...waits]).then(() => document.fonts.ready).then(() => {
     fit(document.getElementById('qr-event'), 0.62, 0.25);
     fit(document.getElementById('qr-when'), 0.33, 0.2, 0.8 * 96);
     document.body.dataset.ready = '1';

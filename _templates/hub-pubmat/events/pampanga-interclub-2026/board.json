@@ -1,0 +1,14 @@
+{
+  "css": "board.css",
+  "shots": "shots",
+  "art": "../../../../events/pampanga-interclub-2026/assets/title.webp",
+  "copy": {
+    "lede": "Your team's <b>matchups</b>, <b>live scores</b> and <b>standings</b> — right on your phone.",
+    "live-text": "Every court and matchup, right now",
+    "finder-text": "Your team's day, and where it stands",
+    "standings-text": "Every bracket, round by round",
+    "step2-title": "Type your team or your name",
+    "step2-text": "Match Finder lists your team's matchups in order, with its standing.",
+    "step3-text": "Scores, courts and standings update by themselves, all day."
+  }
+}

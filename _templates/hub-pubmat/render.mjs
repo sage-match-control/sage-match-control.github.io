@@ -8,6 +8,10 @@
 // the hero's .eyebrow, the QR image from the QR panel's <img> and the short
 // link under it from .qr-link-text. Fix any of those on the page, not here.
 //
+// An event may also have its own look: events/<event-key>/board.json in this
+// folder (its colours, its title graphic and logo, its own screenshots and
+// wording; see README.md). Without one the event gets the standard board.
+//
 // Writes, under out/ (git-ignored):
 //   base/board-blank.pdf             the board with an empty white QR slot — print once
 //   <event>/qr-panel.pdf             that event's QR panel at its exact size (sticker)
@@ -55,7 +59,26 @@ function readEvent(key) {
   const qrFile = path.join(dir, qrSrc);
   if (!fs.existsSync(qrFile)) throw new Error(`${key}: QR image ${qrSrc} not found`);
   if (/\{\{/.test(name + when + url)) throw new Error(`${key}: index.html still has {{TOKENS}} in it`);
-  return { name, when, url, qr: pathToFileURL(qrFile).href };
+  return { name, when, url, qr: pathToFileURL(qrFile).href, look: readLook(key) };
+}
+
+// events/<event-key>/board.json: { css?, shots?, art?, logo?, copy? }, each path relative to that file
+function readLook(key) {
+  const file = path.join(HERE, 'events', key, 'board.json');
+  if (!fs.existsSync(file)) return null;
+  const look = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const known = ['css', 'shots', 'art', 'logo', 'copy'];
+  for (const k of Object.keys(look)) if (!known.includes(k)) throw new Error(`${key}: board.json has an unknown key "${k}" (known: ${known.join(', ')})`);
+  for (const k of ['css', 'shots', 'art', 'logo']) {
+    if (!look[k]) continue;
+    const p = path.resolve(path.dirname(file), look[k]);
+    if (!fs.existsSync(p)) throw new Error(`${key}: board.json's ${k} ${look[k]} not found`);
+    if (k === 'shots') for (const n of ['hub-live', 'hub-finder', 'hub-standings']) {
+      if (!fs.existsSync(path.join(p, `${n}.png`))) throw new Error(`${key}: board.json's shots folder has no ${n}.png`);
+    }
+    look[k] = pathToFileURL(p).href;
+  }
+  return look;
 }
 
 const keys = process.argv.slice(2);
@@ -100,7 +123,7 @@ for (const [key, e] of events) {
   page = await load({ mode: 'board', ...e }, BOARD, 150 / 96);
   await page.screenshot({ path: path.join(dir, 'board-150dpi.png') });
   await page.close();
-  console.log(`${path.relative(process.cwd(), dir)}/  ${e.name} · ${e.when} · ${e.url}`);
+  console.log(`${path.relative(process.cwd(), dir)}/  ${e.name} · ${e.when} · ${e.url}${e.look ? '  (its own look)' : ''}`);
 }
 
 await browser.close();

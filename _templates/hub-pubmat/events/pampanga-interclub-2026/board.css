@@ -1,0 +1,63 @@
+/* The Pampanga Inter-Club's hub board: the Hub's own look (events/pampanga-interclub-2026/index.html's THEME),
+   a cream ground, charcoal type and orange for what is live, with the pubmat's title graphic in the header.
+   Loaded after board.html's own styles, so each rule here overrides one of them.
+
+   Contrast, as on the Hub: the orange is a FILL colour. Text in orange is the darker --orange-ink, and only at
+   display sizes (~3.9:1 on the cream). Small text is --ink or --ink-soft. */
+:root{
+  --cream:#FCE7C1;        /* the title graphic's own background, so it sits on the board without a box */
+  --cream-deep:#F3D7A6;
+  --paper:#F8E5C3;        /* the Hub's page colour: the phones' status bars */
+  --ink:#2B2A28;
+  --ink-deep:#1C1B19;
+  --ink-soft:#5E5A52;
+  --orange:#E07A1F;
+  --orange-ink:#B45A12;
+}
+html,body{background:var(--cream)}
+
+.board{
+  background:
+    radial-gradient(ellipse 15in 9in at 50% 52%, rgba(224,122,31,.13), transparent 70%),
+    linear-gradient(180deg, var(--cream) 0%, var(--cream) 30%, var(--cream-deep) 100%);
+  color:var(--ink);
+}
+/* An orange rule along the top edge, like the Hub's bar */
+.board::before{content:''; position:absolute; left:0; right:0; top:0; height:.32in; background:var(--orange)}
+.court-lines{opacity:.06}
+.court-lines g{stroke:var(--ink)}
+
+/* ---------- Header: the title graphic beside TOURNAMENT HUB ---------- */
+.header{padding:1.3in 1.1in 0}
+.header-row{display:flex; align-items:center; justify-content:space-between; gap:.5in}
+.event-art{display:block; flex:none; width:9.2in; height:auto; margin:-.2in 0 -.2in -.2in}
+.header-titles{flex:none; display:flex; flex-direction:column; align-items:flex-end; text-align:right}
+/* The S.A.G.E. landscape logo (navy and green on a transparent ground) in place of the tile and wordmark */
+.brand{display:block; width:5.35in; height:1.45in; background:url('../../../../assets/logo-landscape.png') no-repeat right center/contain}
+.brand > *{display:none}
+h1{font-size:1.38in; margin-top:.4in; color:var(--ink)}
+h1 .hub{color:var(--orange)}
+.lede{color:var(--ink-soft); font-size:.54in; margin-top:.7in}
+.lede b{color:var(--ink)}
+
+/* ---------- Phones ---------- */
+.hero{margin-top:1.55in}
+.phone{background:var(--ink-deep); box-shadow:0 .35in .8in rgba(43,42,40,.38), 0 0 0 .03in rgba(0,0,0,.25), inset 0 0 0 .03in #3a3833}
+.status.dark, .status.light{background:var(--paper); color:var(--ink)}
+.caption h3{color:var(--orange-ink)}
+.caption p{color:var(--ink-soft)}
+
+/* ---------- How it works ---------- */
+.steps-title{color:var(--orange-ink)}
+.step-num{background:var(--orange); color:var(--ink-deep)}
+.step h4{color:var(--ink)}
+.step p{color:var(--ink-soft)}
+.badge{border-color:var(--orange); color:var(--ink); background:rgba(255,255,255,.45)}
+
+/* ---------- QR panel ---------- */
+.qr-panel{color:var(--ink); box-shadow:0 .3in .8in rgba(43,42,40,.3); border-top:.22in solid var(--orange)}
+.qr-kicker{color:var(--orange-ink); font-size:.48in}
+/* The board's header already names the event, so the panel is just the code and the link, both larger */
+.qr-event, .qr-when{display:none}
+.qr-code{max-height:none; margin-top:.3in}
+.qr-url{color:var(--ink); font-size:.5in; letter-spacing:.01em; margin-top:.22in}
