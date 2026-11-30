@@ -307,6 +307,9 @@ table.gt th.rk{ width:24px; text-align:center; padding-left:8px; padding-right:2
 .tm-pill.final{ background:var(--navy); color:var(--white); }
 
 .tm-pill.tie{ background:var(--paper-dim); color:var(--ink); border:1px solid var(--line); }
+/* A matchup not needed (a tiebreaker match whose teams aren't typed in yet): greyed, with a "Not needed" pill. */
+.tm-pill.unneeded{ background:var(--paper-dim); color:var(--muted); border:1px dashed var(--line); }
+.tm-card.is-unneeded{ opacity:.6; }
 
 .tm-headline{
   display:grid;

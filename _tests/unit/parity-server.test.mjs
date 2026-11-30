@@ -114,6 +114,37 @@ test('a Prime group-stage decider: the card and completedAt agree on every case'
   }
 });
 
+// Tiebreaker matches, the stage TB (pampanga-interclub-year-end-2026-spec.md §4.1, §5.2): not needed while either
+// slot is not a team code of the facility's STANDINGSCSV, so both halves read the standings too.
+const TB_STANDINGS = 'teamCode,teamName,bracket\nPB,Bee,Prime\nPE,Eee,Prime\nB2,Two,B\nB4,Four,B';
+const tbCsv = (...rows) => [TEAM_HEADER, '1,PB v PE,,1:10 PM,Court 1,PB_1,a,b,11,PE_1,c,d,5', ...rows].join('\n');
+const TB_CASES = {
+  'Prime laid out, placeholders': [tbCsv('2,TB-P1 v TB-P2,,7:00 PM,Court 1,TB-P1_,,,,TB-P2_,,,'), true],
+  'Prime laid out, one team typed': [tbCsv('2,TB-P1 v TB-P2,,7:00 PM,Court 1,TB-PB_,,,,TB-P2_,,,'), true],
+  'Prime typed, not played': [tbCsv('2,TB-P1 v TB-P2,,7:00 PM,Court 1,TB-PB_2,a,b,,TB-PE_2,c,d,'), false],
+  'Prime typed, played': [tbCsv('2,TB-P1 v TB-P2,,7:00 PM,Court 1,TB-PB_2,a,b,7,TB-PE_2,c,d,4'), true],
+  'Choice added, not played': [tbCsv('2,TB-B2 v TB-B4,,7:00 PM,Court 2,TB-B2_1,a,b,,TB-B4_1,c,d,'), false],
+  'Choice added, played': [tbCsv('2,TB-B2 v TB-B4,,7:00 PM,Court 2,TB-B2_1,a,b,7,TB-B4_1,c,d,6'), true],
+};
+const siteSaysCompleteWith = (csv, standingsCsv) => {
+  const codes = parseCSV(standingsCsv).slice(1).map(r => r[0]);
+  const p = computeFacilityProgress(rowsToMatches(parseCSV(csv)), false, null, codes);
+  return p.total > 0 && p.left === 0;
+};
+
+test('a tiebreaker match: the card and completedAt agree on every case, reading the standings', options, () => {
+  for (const [label, [csv, complete]] of Object.entries(TB_CASES)) {
+    assert.equal(siteSaysCompleteWith(csv, TB_STANDINGS), complete, `site: ${label}`);
+    assert.equal(server.facilityIsComplete(csv, TB_STANDINGS), complete, `server: ${label}`);
+  }
+});
+
+test('a tiebreaker match: without standings neither half applies the rule', options, () => {
+  const csv = TB_CASES['Prime laid out, placeholders'][0];
+  assert.equal(siteSaysComplete(csv), false);
+  assert.equal(server.facilityIsComplete(csv), false);
+});
+
 test('the played and BYE rules: the card and completedAt agree on every case', options, () => {
   for (const [label, csv] of Object.entries(CASES)) {
     assert.equal(siteSaysComplete(csv), server.facilityIsComplete(csv), label);
