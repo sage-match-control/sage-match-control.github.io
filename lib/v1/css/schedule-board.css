@@ -705,3 +705,88 @@ body{
   .print-grid .cell-div{ font-size:5.5pt; padding:0 4px; }
   .print-grid .fo-not-needed{ font-size:6.5pt; }
 }
+
+/* ---------- THE OPERATOR BOARD IN HALVES (?halves=1) ----------
+   sage-docs/docs/specs/.../pampanga-interclub-year-end-2026-spec.md §6.3: the first half of the courts over the
+   second on one screen, each half its own grid of the same time slots. Each half scrolls, and the board keeps the
+   two at one scroll position; every row has one fixed height, so a row in the top half always sits over the same
+   slot's row below. Screen only: a printed sheet is the normal board's. */
+@media screen {
+  .grid-wrap.halves{ --half-row:52px; overflow:hidden; display:flex; flex-direction:column; gap:2px; }
+  .grid-wrap.halves .half{ flex:1 1 0; min-height:0; overflow:auto; position:relative; }
+  .grid-wrap.halves .half + .half{ border-top:3px solid var(--navy); }
+  .grid-wrap.halves .sched-grid{ grid-auto-rows:var(--half-row); }
+  .grid-wrap.halves .sched-grid > .corner, .grid-wrap.halves .sched-grid > .col-head{ height:auto; }
+  .half-cell{ min-height:0; padding:3px 7px; justify-content:center; gap:2px; }
+  .half-cell .hc-top{ display:flex; align-items:center; gap:5px; }
+  .half-cell .hc-codes{ display:flex; align-items:baseline; gap:6px; min-width:0; }
+  .half-cell .hc-code{
+    font-family:'Archivo Black',sans-serif; font-size:13px; color:var(--ink);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:1 1 0;
+  }
+  .half-cell .hc-code.right{ text-align:right; }
+  .half-cell .hc-mid{ font-family:'Archivo Black',sans-serif; font-size:13px; color:var(--ink); white-space:nowrap; }
+  .half-cell .hc-mid.vs{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:11px; letter-spacing:.14em; color:var(--ink-soft); }
+  .half-cell .hc-notin{
+    width:9px; height:9px; border-radius:50%; background:#C0392B; flex:none; margin-left:auto;
+    box-shadow:0 0 0 2px var(--white);
+  }
+  /* The slot in play, outlined in both halves. */
+  .slot-now{ outline:3px solid var(--green); outline-offset:-1px; }
+  .time-cell.slot-now{ background:var(--green); }
+  .time-cell.slot-now .tc-time{ color:var(--navy); }
+  .back-to-now{
+    position:absolute; right:16px; bottom:16px; z-index:60;
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--white); background:var(--navy); border:2px solid var(--green); border-radius:100px;
+    padding:8px 18px; cursor:pointer;
+  }
+  .back-to-now[hidden]{ display:none; }
+}
+
+/* ---------- THE CROWD SCHEDULE WALL (?wall=1) ----------
+   §6.2: the slot in play and the next three only, nobody scrolls it. Type is sized from the screen (--wall-fs, set
+   by the board from each column's width), live in the theme's live colour, finished in --wall-final (an olive at
+   the Pampanga Inter-Club; the theme's dark accent without it) with "Final". Screen only. */
+@media screen {
+  .board-wall .grid-wrap{ overflow:hidden; }
+  .board-wall .bezel .dayfilter, .board-wall .bezel .venuefilter, .board-wall .bezel .courtfilter,
+  .board-wall .bezel .bezel-export, .board-wall .bezel .bezel-toggle{ display:none; }
+  .board-wall .sched-grid{
+    --fs:var(--wall-fs, 18px);
+    grid-template-columns:calc(var(--fs) * 5) repeat(var(--cols,9), minmax(0, 1fr));
+    gap:calc(var(--fs) * .4); padding:calc(var(--fs) * .4);
+  }
+  .board-wall .col-head .ch-label{ font-size:calc(var(--fs) * .6); }
+  .board-wall .col-head .ch-num{ font-size:calc(var(--fs) * 1.5); }
+  .board-wall .time-cell .tc-time{ font-size:calc(var(--fs) * .95); white-space:normal; text-align:center; }
+  .board-wall .cell{ padding:calc(var(--fs) * .35) calc(var(--fs) * .55); border-radius:calc(var(--fs) * .45); }
+  .board-wall .cell-top{ gap:calc(var(--fs) * .35); flex-wrap:wrap; row-gap:calc(var(--fs) * .2); }
+  .board-wall .cell-num, .board-wall .cell-cat, .board-wall .cell-stage, .board-wall .cell-pair,
+  .board-wall .cell-div, .board-wall .cell-live, .board-wall .cell-final{ font-size:calc(var(--fs) * .62); }
+  .board-wall .cell .fo-team{ font-size:calc(var(--fs) * .85); }
+  .board-wall .cell .fo-name, .board-wall .cell.team .fo-name{ font-size:var(--fs); }
+  .board-wall .cell.team .fo-team + .fo-name.unknown{ font-size:calc(var(--fs) * .8); min-height:calc(2 * var(--fs) * 1.3); }
+  .board-wall .fo-score{ font-size:calc(var(--fs) * 1.5); }
+  .board-wall .fo-vs, .board-wall .fo-not-needed{ font-size:calc(var(--fs) * .75); }
+  .board-wall .fo-center{ min-width:calc(var(--fs) * 3.5); }
+  /* Narrow columns (12 courts on one screen): a wall cell stacks its two teams, each name over its players, with
+     each score beside its team at the right, so the names get the cell's whole width. */
+  .board-wall .wall-stacked .cell .faceoff{ display:grid; grid-template-columns:minmax(0, 1fr) auto; grid-template-rows:auto auto; column-gap:calc(var(--fs) * .5); row-gap:calc(var(--fs) * .3); align-items:center; }
+  .board-wall .wall-stacked .cell .fo-side, .board-wall .wall-stacked .cell .fo-side.right{ grid-column:1; flex-direction:row; justify-content:flex-start; text-align:left; }
+  .board-wall .wall-stacked .cell .fo-side.right{ grid-row:2; }
+  .board-wall .wall-stacked .cell .fo-center{ grid-column:2; grid-row:1 / span 2; min-width:0; }
+  .board-wall .wall-stacked .cell .fo-score{ display:flex; flex-direction:column; align-items:center; row-gap:calc(var(--fs) * 2.2); }
+  .board-wall .wall-stacked .cell .fo-score .sep{ display:none; }
+  .board-wall .cell.done{
+    opacity:1;
+    background:color-mix(in srgb, var(--wall-final, var(--green-dark)) 30%, var(--white));
+    border-color:var(--wall-final, var(--green-dark));
+  }
+  .board-wall .cell.live{ background:color-mix(in srgb, var(--green) 30%, var(--white)); }
+  .cell-final{
+    font-family:'Barlow Condensed',sans-serif; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--white); background:var(--wall-final, var(--green-dark));
+    border-radius:100px; padding:1px 7px; white-space:nowrap; margin-left:auto;
+  }
+}
