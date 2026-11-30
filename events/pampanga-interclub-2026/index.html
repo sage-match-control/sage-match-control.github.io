@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="/lib/v1/css/standings.css">
 <link rel="stylesheet" href="/lib/v1/css/teams.css">
 <link rel="stylesheet" href="/lib/v1/css/hub.css">
+<link rel="stylesheet" href="/lib/v1/css/hub-wall.css">
 <style>
   /* ============================ THEME ============================
      The Pampanga Inter-Club's pubmat
@@ -65,6 +66,11 @@
     --muted:var(--ink-soft);
     --navy-mid:var(--navy-deep);
     --card-shadow: 0 18px 40px -20px color-mix(in srgb, var(--navy-deep) 28%, transparent);
+
+    /* The crowd walls (?wall=live, ?wall=standings; lib/v1/css/hub-wall.css): a finished match in the pubmat's
+       olive, as on this event's schedule wall, and a bracket's leaders in the ball's yellow-green. */
+    --wall-final:#6B7A2A;
+    --wall-leader:#C3D62E;
   }
 
                                                     /* Below the desktop breakpoint brackets already stack, so there's nothing to toggle. */

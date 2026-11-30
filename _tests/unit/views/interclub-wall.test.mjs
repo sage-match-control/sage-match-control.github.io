@@ -1,0 +1,100 @@
+// The Hub's crowd walls' markup (sage-docs/docs/specs/.../pampanga-interclub-year-end-2026-spec.md §6.2, §6.6, §7.11):
+// the live wall's face-off cards with the players most prominent and "No match playing" on an idle court; the
+// standings wall's views, its marked leaders, Round 2's "Winner of A", Day 2's two halves and Prime's key; the tree.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildDayModel } from '../../../lib/v1/domain/model.js';
+import { eventConfigFrom } from '../../../lib/v1/data/registry.js';
+import { wallLiveHTML, wallStandingsHTML, wallHeadHTML } from '../../../lib/v1/views/hub-wall.js';
+import { wallStandingsPlan } from '../../../lib/v1/domain/team-wall.js';
+
+const NL = String.fromCharCode(10);
+const HEADER = 'matchNumber,matchUp,court,Schedule,CourtAssignment,teamCode1,team1Player1,team1Player2,team1Score,teamCode2,team2Player1,team2Player2,team2Score';
+let num = 0;
+const mu = (matchUp, x, y, scores, { pairs = ['1', '2', '3'], live = [], courts = [1, 2, 3] } = {}) => pairs.map((p, i) => {
+  num++;
+  const [a, b] = scores && scores[i] ? scores[i] : [null, null];
+  return `${num},${matchUp},${live.includes(i) ? `Court ${courts[i]}` : ''},9:00 AM,Court ${courts[i]},${x}_${p},Ann ${x},Bea ${x},${a ?? ''},${y}_${p},Cy ${y},Di ${y},${b ?? ''}`;
+});
+const WIN = [[11, 3], [11, 4], [11, 5]];
+const PAIRS = { 1: { full: "Women's Doubles", short: 'WD' }, 2: { full: "Men's Doubles", short: 'MD' }, 3: { full: 'Mixed Doubles', short: 'XD' } };
+const modelOf = (ev, standings, rows) => buildDayModel(ev, { key: 'd' },
+  { isLive: true, facilities: [{ name: 'F', matchesCsv: [HEADER, ...rows].join(NL), standingsCsv: standings }] }, { alwaysLive: true });
+
+const D1 = ['teamCode,teamName,totalPoints,totalOpponentPoints,quotient,bracket,division',
+  ...['A1', 'A2', 'B1', 'B2'].map(c => `${c},Team ${c},0,0,-,${c[0]},Choice`)].join(NL);
+const d1Event = () => eventConfigFrom({ events: { e: { type: 'team', title: 'Inter-Club', teamRanking: 'inter-club', pointMeasure: 'differential',
+  round2: { 1: ['A', 'B'] }, display: { pairs: PAIRS, seedLabels: { 'RR2-A': 'Winner of A', 'RR2-B': 'Winner of B', 'SF-1': 'Winner of Bracket 1' } }, days: {} } } }, 'e');
+const day1 = ({ r1 = false, live = false } = {}) => { num = 0; return modelOf(d1Event(), D1, [
+  ...mu('A1 v A2', 'A1', 'A2', r1 ? WIN : (live ? [[11, 6]] : null), { live: live ? [1] : [] }), ...mu('B1 v B2', 'B1', 'B2', r1 && WIN, { courts: [4, 5, 6] }),
+  ...mu('RR2-A v RR2-B', r1 ? 'RR2-A1' : 'RR2-A', r1 ? 'RR2-B1' : 'RR2-B', null, { courts: [7, 8, 9] }),
+  ...mu('SF-1 v SF-2', 'SF-1', 'SF-2', null, { courts: [10, 11, 18] }),
+]); };
+
+const D2 = ['teamCode,teamName,totalPoints,totalOpponentPoints,quotient,bracket,division',
+  'SA1,Select A1,0,0,-,A,Select', 'SA2,Select A2,0,0,-,A,Select', 'SB1,Select B1,0,0,-,B,Select', 'SB2,Select B2,0,0,-,B,Select',
+  'PA,Prime A,0,0,-,Prime,Prime', 'PB,Prime B,0,0,-,Prime,Prime'].join(NL);
+const day2 = () => { num = 0; return modelOf(eventConfigFrom({ events: { e: { type: 'team', teamRanking: 'inter-club', pointMeasure: 'differential',
+  divisions: { Select: '#3E5C76', Prime: '#8E3B46' }, display: { pairs: PAIRS }, days: {} } } }, 'e'), D2, [
+  ...mu('SA1 v SA2', 'SA1', 'SA2', null), ...mu('PA v PB', 'PA', 'PB', [[11, 3], [4, 11]], { pairs: ['1', '2', 'TB'], live: [2], courts: [4, 5, 6] }),
+  ...mu('QF-1A v QF-2A', 'QF-1A', 'QF-2A', null, { courts: [7, 8, 9] }),
+]); };
+
+test('the live wall: a face-off card per court, the players the most prominent text, "No match playing" when idle', () => {
+  const html = wallLiveHTML(day1({ live: true }));
+  assert.equal((html.match(/class="hw-court /g) || []).length, 18, 'courts 1 to 18');
+  assert.equal((html.match(/<div class="hw-col">/g) || []).length, 2);
+  assert.match(html, /<div class="hw-court is-live">\s*<div class="hw-court-no">2<\/div>\s*<div class="hw-meta"><span class="hw-pair">MD<\/span><span class="hw-stage">Bracket A<\/span><\/div>/);
+  assert.match(html, /<span class="hw-name">Team A1<\/span>\s*<span class="hw-players">Ann A1<i>&amp;<\/i>Bea A1<\/span>/);
+  assert.match(html, /<span class="hw-vs">vs<\/span>/);
+  assert.match(html, /<div class="hw-mu"><small>Matchup<\/small><b>1–0<\/b><\/div>/);
+  assert.match(html, /<div class="hw-court is-idle"><div class="hw-court-no">1<\/div><div class="hw-idle">No match playing<\/div><\/div>/);
+});
+
+test('the live wall on Day 2: the division\'s stripe and chip, a Prime decider named "XD decider" at 1–1', () => {
+  const html = wallLiveHTML(day2());
+  assert.match(html, /<div class="hw-court is-live has-div" style="--div:#8E3B46">\s*<div class="hw-court-no">6<\/div>/);
+  assert.match(html, /<span class="hw-pair">XD decider<\/span><span class="hw-stage">Prime<\/span><span class="hw-div">Prime<\/span>/);
+  assert.match(html, /<small>Matchup<\/small><b>1–1<\/b>/);
+});
+
+test('the standings wall, Round 1: every bracket\'s table with Matchups, Matches, PF, PA and PD, each leader marked', () => {
+  const m = day1({ r1: true });
+  const { title, html } = wallStandingsHTML(m, wallStandingsPlan(m, new URLSearchParams('view=round1')));
+  assert.equal(title, 'Round 1');
+  assert.equal((html.match(/class="hw-table"/g) || []).length, 2);
+  assert.match(html, /<th title="Matchups won–lost">Matchups<\/th><th>Matches<\/th><th>PF<\/th><th>PA<\/th><th>PD<\/th>/);
+  assert.equal((html.match(/<tr class="lead">/g) || []).length, 2, 'one leader a bracket');
+});
+
+test('the standings wall, Round 2: a seat\'s team with "Winner of A" under it', () => {
+  const m = day1({ r1: true });
+  const { title, html } = wallStandingsHTML(m, wallStandingsPlan(m));
+  assert.equal(title, 'Round 2');
+  assert.match(html, /<td class="tm">Team A1<small>Winner of A<\/small>/);
+});
+
+test('the standings wall, Playoffs: the tree with its seeds, its boxes and Gold', () => {
+  const m = day1();
+  const { html } = wallStandingsHTML(m, wallStandingsPlan(m, new URLSearchParams('view=playoffs')));
+  assert.match(html, /<div class="hw-tree" style="--tcols:2">/, 'the seeds, then the semifinals: this day has no medal matchups');
+  assert.match(html, /<small>Winner of Bracket 1<\/small><b>Not decided<\/b>/);
+});
+
+test('Day 2\'s standings wall: two halves, each in its division\'s colour; Prime\'s table with Match pts, Played and its key', () => {
+  const m = day2();
+  const { html } = wallStandingsHTML(m, wallStandingsPlan(m));
+  assert.equal((html.match(/<section class="hw-half"/g) || []).length, 2);
+  assert.match(html, /<section class="hw-half" style="--div:#3E5C76"><h2 class="hw-half-title"><span>Select<\/span>Groups<\/h2>/);
+  assert.match(html, /<section class="hw-half" style="--div:#8E3B46"><h2 class="hw-half-title"><span>Prime<\/span>Eliminations<\/h2>/);
+  assert.match(html, /<th>Match pts<\/th><th>PF<\/th><th>PA<\/th><th>PD<\/th><th>Played<\/th>/);
+  assert.match(html, /<p class="hw-key">Match pts: 3 for a 2–0 win/);
+});
+
+test('a day of neither shape has no standings wall; the head names the event and the view', () => {
+  num = 0;
+  const m = modelOf(eventConfigFrom({ events: { e: { type: 'team', title: 'Plain', days: {} } } }, 'e'),
+    ['teamCode,teamName,totalPoints,totalOpponentPoints,quotient,bracket', 'A,Aces,0,0,-,1', 'B,Bolts,0,0,-,1'].join(NL), mu('A v B', 'A', 'B', WIN));
+  assert.match(wallStandingsHTML(m, wallStandingsPlan(m)).html, /No standings wall for this day/);
+  assert.match(wallHeadHTML(m, 'Live matches', 'Dec 5'), /<span class="hw-event">Plain<\/span>\s*<b class="hw-title">Live matches<\/b><span class="hw-note">Dec 5<\/span>/);
+});

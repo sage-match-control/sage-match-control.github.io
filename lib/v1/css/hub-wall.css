@@ -1,0 +1,144 @@
+/* The Hub's crowd walls (lib/v1/views/hub-wall.js; sage-docs/docs/specs/.../pampanga-interclub-year-end-2026-spec.md
+   §6.2, §6.6): index.html?wall=live and ?wall=standings, full screen and never scrolled. Every size is in em off one
+   size taken from the screen, so a 43" TV at 200% or 225% scaling reads the same. Colours come from the page's theme
+   properties: --green is what is live (the orange), --wall-final what is finished (the olive) and --wall-leader a
+   bracket's leaders (the ball's yellow-green), each with a fallback; --div is a division's colour, set per card. */
+
+body.hub-wall{ margin:0; background:var(--paper); overflow:hidden; }
+body.hub-wall > :not(#hubWall){ display:none !important; }
+
+#hubWall{
+  height:100vh; display:flex; flex-direction:column; overflow:hidden;
+  font-family:'Inter',sans-serif; color:var(--ink);
+  font-size:min(0.95vw, 1.75vh);
+}
+.hw-head{ display:flex; align-items:baseline; gap:1em; padding:.45em 1.2em; background:var(--navy); color:var(--white); flex:none; }
+.hw-event{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.95em; letter-spacing:.12em; text-transform:uppercase; opacity:.85; }
+.hw-title{ font-family:'Archivo Black',sans-serif; font-weight:400; font-size:1.45em; }
+.hw-note{ margin-left:auto; font-size:.85em; opacity:.85; }
+.hw-body{ flex:1; min-height:0; padding:.7em 1.2em; box-sizing:border-box; }
+.hw-empty{ padding:3em; text-align:center; font-size:1.4em; color:var(--ink-soft); }
+
+/* ---------- LIVE MATCHES: two columns of courts ---------- */
+.hw-live{ height:100%; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.8em; }
+.hw-col{ display:grid; grid-auto-rows:minmax(0,1fr); gap:.45em; min-height:0; }
+.hw-court{
+  display:grid; grid-template-columns:2.6em minmax(0,1fr) 5em; grid-template-rows:auto minmax(0,1fr);
+  column-gap:.8em; align-items:center; min-height:0; overflow:hidden;
+  background:var(--white); border-radius:.55em; padding:.3em .8em .3em .5em;
+  border-left:.4em solid transparent;
+  box-shadow:0 .2em .6em -.3em color-mix(in srgb, var(--navy-deep) 30%, transparent);
+}
+.hw-court.has-div{ border-left-color:var(--div); }
+.hw-court.is-live{ box-shadow:0 0 0 .14em var(--green), 0 .2em .6em -.3em color-mix(in srgb, var(--navy-deep) 30%, transparent); }
+.hw-court-no{ grid-row:1 / span 2; font-family:'Archivo Black',sans-serif; font-size:2em; line-height:1; text-align:center; color:var(--navy); }
+.hw-meta{
+  grid-column:2; display:flex; flex-wrap:wrap; align-items:center; gap:.5em;
+  font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.8em; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);
+}
+.hw-pair{ background:var(--navy); color:var(--white); padding:0 .5em; border-radius:.3em; }
+.hw-div{ background:var(--div); color:var(--white); padding:0 .5em; border-radius:.3em; }
+.hw-final{ background:var(--wall-final, #6B7A2A); color:var(--white); padding:0 .5em; border-radius:.3em; }
+.hw-face{ grid-column:2; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:.8em; min-width:0; }
+.hw-team{ display:flex; flex-direction:column; min-width:0; }
+.hw-team:last-child{ text-align:right; }
+.hw-name{ font-size:.75em; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* The players: the most prominent text on the card after the score (§6.2). */
+.hw-players{ font-size:1.12em; font-weight:800; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hw-players i{ font-style:normal; font-weight:400; color:var(--ink-soft); margin:0 .3em; }
+.hw-players em{ font-weight:500; color:var(--ink-soft); }
+.hw-score{ font-family:'Archivo Black',sans-serif; font-weight:400; font-size:1.7em; }
+.hw-court.is-final .hw-score{ color:var(--wall-final, #6B7A2A); }
+.hw-vs{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1.1em; text-transform:uppercase; color:var(--green-dark); }
+.hw-mu{ grid-column:3; grid-row:1 / span 2; text-align:center; }
+.hw-mu small{ display:block; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.65em; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); }
+.hw-mu b{ font-family:'Archivo Black',sans-serif; font-weight:400; font-size:1.5em; }
+.hw-court.is-idle{ grid-template-columns:2.6em minmax(0,1fr); background:color-mix(in srgb, var(--white) 55%, transparent); box-shadow:none; }
+.hw-idle{ grid-row:1 / span 2; font-size:1em; color:var(--ink-soft); }
+
+/* ---------- STANDINGS: tables ---------- */
+.hw-standings{ height:100%; min-height:0; }
+/* Each view takes the type its tables leave room for: Round 1's fourteen brackets, Round 2's four. */
+.hw-round1{ font-size:1.15em; }
+.hw-round2{ font-size:1.5em; }
+.hw-playoffs{ font-size:1.3em; }
+.hw-grid{ display:flex; flex-wrap:wrap; justify-content:center; align-content:flex-start; gap:.7em; }
+.hw-grid-4 > .hw-table{ flex:0 0 calc((100% - 3 * .7em) / 4); }
+.hw-grid-2 > .hw-table{ flex:0 0 calc((100% - .7em) / 2); }
+.hw-grid-1 > .hw-table{ flex:0 0 100%; }
+.hw-table{ box-sizing:border-box; background:var(--white); border-radius:.55em; padding:.35em .6em .45em; border-top:.3em solid var(--div, var(--navy)); min-width:0; }
+.hw-table-head{ display:flex; justify-content:space-between; align-items:baseline; gap:.5em; }
+.hw-table-head b{ font-family:'Archivo Black',sans-serif; font-weight:400; font-size:1.1em; }
+.hw-table-head span{ font-size:.7em; color:var(--ink-soft); }
+.hw-table table{ width:100%; border-collapse:collapse; table-layout:fixed; font-size:.85em; font-variant-numeric:tabular-nums; }
+.hw-table th{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.72em; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); text-align:right; padding:.1em .3em; }
+.hw-table td{ text-align:right; padding:.2em .3em; border-top:1px solid var(--line); white-space:nowrap; }
+.hw-table th.rk, .hw-table td.rk{ width:1.4em; text-align:center; color:var(--ink-soft); }
+.hw-table th.tm, .hw-table td.tm{ text-align:left; }
+/* The number columns keep their width; the team column takes the rest, and a long name wraps. */
+.hw-table th:nth-child(3), .hw-table th:nth-child(4){ width:4.4em; }
+.hw-table th:nth-child(5), .hw-table th:nth-child(6){ width:2.5em; }
+.hw-table th:nth-child(7){ width:2.9em; }
+.hw-table th:nth-child(8){ width:3.6em; }
+.hw-table td.tm{ font-weight:600; white-space:normal; line-height:1.15; overflow-wrap:anywhere; }
+.hw-table td.tm small{ display:block; font-size:.78em; font-weight:500; color:var(--ink-soft); }
+.hw-table td.ms{ font-weight:800; }
+.hw-table tr.lead td{ background:color-mix(in srgb, var(--wall-leader, #C3D62E) 45%, var(--white)); }
+.hw-table tr.lead td.rk{ color:var(--ink); font-weight:800; }
+.hw-tied{ display:inline-block; margin-left:.4em; padding:0 .4em; border-radius:.3em; font-size:.75em; font-weight:700; background:var(--paper-dim); color:var(--ink); }
+.hw-key{ margin:.5em 0 0; font-size:.75em; color:var(--ink-soft); text-align:center; }
+
+/* Day 2: a half per division, each with its own colour along its top. */
+.hw-halves{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1.4em; }
+.hw-half{ min-width:0; min-height:0; display:flex; flex-direction:column; border-top:.4em solid var(--div, var(--navy)); padding-top:.4em; }
+.hw-half > .hw-tree{ flex:1; min-height:0; }
+/* A half's tables take the type their room leaves: Select's four brackets, Prime's one table of seven. */
+.hw-half > .hw-grid-2{ font-size:1.2em; }
+.hw-half > .hw-grid-1{ font-size:1.45em; }
+.hw-half > .hw-key{ font-size:.95em; }
+.hw-half-title{ margin:0 0 .5em; display:flex; align-items:center; gap:.6em; font-family:'Archivo Black',sans-serif; font-weight:400; font-size:1.3em; }
+.hw-half-title span{ background:var(--div, var(--navy)); color:var(--white); padding:.05em .5em; border-radius:.3em; font-size:.8em; }
+
+/* ---------- STANDINGS: the playoff tree ----------
+   Columns left to right; each column's items in pairs, each pair feeding one item of the next column. A pair's two
+   centres sit at a quarter and three quarters of its height (space-around), so its join runs between them. A line is
+   dark once the box before it is decided (the path still alive), grey before; an open slot is dashed; a team out fades. */
+.hw-tree{ height:100%; display:grid; grid-template-columns:repeat(var(--tcols), minmax(0,1fr)); column-gap:2.4em; }
+.hw-tcol{ display:flex; flex-direction:column; min-height:0; }
+.hw-tpair{ position:relative; flex:1; display:flex; flex-direction:column; justify-content:space-around; }
+.hw-tpair::after{ content:''; position:absolute; right:-1.2em; top:25%; bottom:25%; border-right:.14em solid var(--line); }
+.hw-tpair:has(> .hw-node:only-child)::after{ display:none; }
+.hw-tpair:has(> .alive)::after{ border-right-color:var(--navy); }
+.hw-node{ position:relative; }
+.hw-tcol:not(.hw-medals) .hw-node::after{ content:''; position:absolute; left:100%; top:50%; width:1.2em; border-top:.14em solid var(--line); }
+.hw-tcol:not(.hw-medals) .hw-node.alive::after{ border-top-color:var(--navy); }
+.hw-tcol + .hw-tcol .hw-node::before{ content:''; position:absolute; right:100%; top:50%; width:1.2em; border-top:.14em solid var(--line); }
+.hw-medals{ display:grid; grid-template-rows:1fr auto 1fr; }
+.hw-gold{ grid-row:2; }
+.hw-bronze{ grid-row:3; align-self:start; margin-top:1.4em; }
+.hw-medals .hw-bronze::before{ display:none; }
+.hw-seed{ background:var(--white); border:.12em solid var(--line); border-radius:.5em; padding:.35em .7em; }
+.hw-seed small{ display:block; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.75em; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
+.hw-seed b{ font-weight:700; }
+.hw-seed.tbd{ border-style:dashed; }
+.hw-seed.tbd b{ font-weight:500; font-style:italic; color:var(--ink-soft); }
+.hw-seed.out{ opacity:.45; }
+.hw-box{ background:var(--white); border:.12em solid var(--line); border-radius:.5em; padding:.3em .5em .4em; }
+.hw-box.open{ border-style:dashed; }
+.hw-box.live{ border-color:var(--green); }
+.hw-box-title{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.78em; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); }
+.hw-gold .hw-box-title{ color:var(--ink); }
+.hw-box table{ width:100%; border-collapse:collapse; table-layout:fixed; font-size:.9em; font-variant-numeric:tabular-nums; }
+.hw-box th{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.75em; color:var(--ink-soft); text-align:center; }
+.hw-box td{ text-align:center; padding:.18em .2em; border-top:1px solid var(--line); }
+.hw-box th.nm, .hw-box td.nm{ text-align:left; }
+/* The match columns keep a narrow width; the team takes the rest. */
+.hw-box th:not(.nm){ width:2em; }
+.hw-box th.won{ width:2.6em; }
+.hw-box td.nm{ font-weight:700; line-height:1.15; overflow-wrap:anywhere; }
+.hw-box td.won{ font-family:'Archivo Black',sans-serif; }
+.hw-box td.live{ background:var(--green); color:var(--white); }
+.hw-box td.nn{ color:var(--ink-soft); }
+.hw-box tr.out{ opacity:.45; }
+.hw-box tr.won td.won{ color:var(--wall-final, #6B7A2A); }
+.hw-box tr.tbd td.nm{ font-weight:500; font-style:italic; color:var(--ink-soft); }
