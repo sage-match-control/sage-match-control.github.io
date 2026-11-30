@@ -1462,7 +1462,7 @@
           <section class="mc-card" id="scheduleWallSection">
             <div class="mc-label-row">
               <label class="search-label">Schedule wall</label>
-              <span class="mc-info-wrap"><button type="button" class="mc-info" aria-label="About Schedule wall" aria-expanded="false" aria-describedby="tipScheduleWall">i</button><span class="mc-tip" role="tooltip" id="tipScheduleWall">Moves every schedule wall together, from here. <b>Auto</b> follows the play: they move on when a slot's last match ends, not by the clock. <b>◀</b> and <b>▶</b> hold them one slot earlier or later; <b>Hold</b> keeps the slots shown now. It never moves the operator board.</span></span>
+              <span class="mc-info-wrap"><button type="button" class="mc-info" aria-label="About Schedule wall" aria-expanded="false" aria-describedby="tipScheduleWall">i</button><span class="mc-tip" role="tooltip" id="tipScheduleWall">Moves every schedule wall together, from here. <b>Auto</b> follows the play: they move on when a slot's last match ends, not by the clock. <b>◀</b> and <b>▶</b> hold them one slot earlier or later: press as many times as you need, and the walls move once you stop; <b>Hold</b> keeps the slots shown now. It never moves the operator board.</span></span>
             </div>
             <div class="sw-now"><span class="sw-range" id="scheduleWallRange"></span><span class="sw-mode" id="scheduleWallMode"></span></div>
             <div class="seg" id="scheduleWallButtons" role="group" aria-label="Schedule wall">
@@ -3702,15 +3702,45 @@ let WALLS_BUSY = false;
 function scheduleRowsOf(model){
   return buildScheduleData(model.snapshot || {}, null, 'team', { pairs: model.event.pairs, seedLabels: model.event.seedLabels, round2: model.event.round2 }).rows;
 }
+// ◀ and ▶ are debounced: each press steps from the slot last chosen and shows it on the card at once, and the PUT
+// goes out once the presses stop for SCHEDULE_STEP_SETTLE_MS, so several presses make one change to the walls.
+// The chosen slot stands in for the snapshot's until its PUT is answered (then WALLS_SENT takes over, or, on a
+// failure, the card goes back to what the walls show).
+const SCHEDULE_STEP_SETTLE_MS = 2000;
+let SCHEDULE_PENDING = null;      // { dayKey, slot, timer, sending }
+function pendingScheduleSlot(model){
+  return SCHEDULE_PENDING && model && SCHEDULE_PENDING.dayKey === model.day.key ? SCHEDULE_PENDING.slot : null;
+}
+function cancelScheduleStep(){
+  if(SCHEDULE_PENDING && SCHEDULE_PENDING.timer) clearTimeout(SCHEDULE_PENDING.timer);
+  SCHEDULE_PENDING = null;
+}
+async function sendScheduleStep(){
+  const p = SCHEDULE_PENDING;
+  if(!p || p.sending) return;
+  clearTimeout(p.timer);
+  p.timer = null;
+  // Another wall change is on its way: send this one just after it.
+  if(WALLS_BUSY){ p.timer = setTimeout(sendScheduleStep, 300); return; }
+  p.sending = true;
+  renderWallCards();
+  await putWalls({ schedule: p.slot }, `Schedule walls held from ${slotLabel(p.slot)}`, p.dayKey);
+  if(SCHEDULE_PENDING === p) SCHEDULE_PENDING = null;
+  renderWallCards();
+}
 function renderScheduleWallCard(model){
   if(!scheduleWallRangeEl) return;
   const walls = currentWalls(model);
-  const state = scheduleWallState(scheduleRowsOf(model), walls.schedule || null);
+  const pending = pendingScheduleSlot(model);
+  const state = scheduleWallState(scheduleRowsOf(model), pending || walls.schedule || null);
   scheduleWallRangeEl.textContent = state ? (state.first === state.last ? state.first : `${state.first} – ${state.last}`) : 'No slots yet';
-  scheduleWallModeEl.textContent = state && state.held ? 'Held' : 'Auto, following play';
+  scheduleWallModeEl.textContent = pending && !SCHEDULE_PENDING.sending ? 'Held, sent once you stop pressing'
+    : state && state.held ? 'Held' : 'Auto, following play';
   scheduleWallButtonsEl.querySelectorAll('button').forEach(b => {
     if(b.dataset.sw === 'auto') b.setAttribute('aria-pressed', String(!(state && state.held)));
-    b.disabled = WALLS_BUSY || !state;
+    // ◀ and ▶ stay pressable while a change is being sent: the next step waits for it.
+    const step = b.dataset.sw === 'prev' || b.dataset.sw === 'next';
+    b.disabled = (WALLS_BUSY && !step) || !state;
   });
 }
 function renderStandingsTvCard(model){
@@ -3737,8 +3767,9 @@ function syncWallsSignIn(){
   if(standingsTvBodyEl) standingsTvBodyEl.querySelectorAll('.seg').forEach(el => { el.style.display = signedIn ? '' : 'none'; });
   document.querySelectorAll('.wall-signin-hint').forEach(el => { el.style.display = signedIn ? 'none' : ''; });
 }
-async function putWalls(patch, what){
-  const day = currentDayIndex !== null ? DAYS[currentDayIndex] : null;
+async function putWalls(patch, what, dayKey){
+  // A debounced ◀/▶ step names the day it was chosen on, in case the operator has switched days since.
+  const day = dayKey ? DAYS.find(d => d.key === dayKey) : (currentDayIndex !== null ? DAYS[currentDayIndex] : null);
   if(!day){ showToast('error', 'Pick a tournament day first.', 'walls'); return; }
   const token = currentAuthToken();
   if(!token){ showToast('error', 'Sign in at the top of Mission Control first.', 'walls'); return; }
@@ -3773,12 +3804,26 @@ const slotLabel = key => (key && /^\d{4}$/.test(key)) ? formatMinutesAsClock(par
 if(scheduleWallButtonsEl) scheduleWallButtonsEl.addEventListener('click', e => {
   const btn = e.target.closest('[data-sw]');
   const model = currentDayModel();
-  if(!btn || !model || WALLS_BUSY) return;
-  const rows = scheduleRowsOf(model);
-  const held = currentWalls(model).schedule || null;
+  if(!btn || !model) return;
   const action = btn.dataset.sw;
+  const rows = scheduleRowsOf(model);
+  if(action === 'prev' || action === 'next'){
+    // Step from the slot last chosen (still waiting or being sent), else from what the walls show.
+    const from = pendingScheduleSlot(model) || currentWalls(model).schedule || null;
+    const slot = stepSlot(rows, from, action === 'prev' ? -1 : 1);
+    if(!slot) return;
+    if(SCHEDULE_PENDING && !SCHEDULE_PENDING.sending) clearTimeout(SCHEDULE_PENDING.timer);
+    SCHEDULE_PENDING = { dayKey: model.day.key, slot, timer: setTimeout(sendScheduleStep, SCHEDULE_STEP_SETTLE_MS), sending: false };
+    renderWallCards();
+    return;
+  }
+  if(WALLS_BUSY) return;
+  // Hold with a step still waiting sends that step now; Auto drops it.
+  if(action === 'hold' && SCHEDULE_PENDING && !SCHEDULE_PENDING.sending && SCHEDULE_PENDING.dayKey === model.day.key) return sendScheduleStep();
+  if(SCHEDULE_PENDING && !SCHEDULE_PENDING.sending) cancelScheduleStep();
   if(action === 'auto') return putWalls({ schedule: 'auto' }, 'Schedule walls back to following the play');
-  const slot = action === 'prev' ? stepSlot(rows, held, -1) : action === 'next' ? stepSlot(rows, held, 1) : holdSlot(rows, held);
+  const held = currentWalls(model).schedule || null;
+  const slot = holdSlot(rows, held);
   if(slot) putWalls({ schedule: slot }, `Schedule walls held from ${slotLabel(slot)}`);
 });
 if(standingsTvBodyEl) standingsTvBodyEl.addEventListener('click', e => {
