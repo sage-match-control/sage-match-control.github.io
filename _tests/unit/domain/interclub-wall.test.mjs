@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildDayModel } from '../../../lib/v1/domain/model.js';
 import { eventConfigFrom } from '../../../lib/v1/data/registry.js';
-import { wallStandingsPlan, wallCourts, playoffTree, treeBox } from '../../../lib/v1/domain/team-wall.js';
+import { wallStandingsPlan, wallCourts, playoffTree, treeBox, standingsTvRows } from '../../../lib/v1/domain/team-wall.js';
 
 const NL = String.fromCharCode(10);
 const HEADER = 'matchNumber,matchUp,court,Schedule,CourtAssignment,teamCode1,team1Player1,team1Player2,team1Score,teamCode2,team2Player1,team2Player2,team2Score';
@@ -83,6 +83,44 @@ test('&select= and &prime= each fix their own half only', () => {
   const both = wallStandingsPlan(day2({ select: true, prime: true }), params('select=groups&prime=eliminations'));
   assert.deepEqual(both.halves.map(h => h.view), ['groups', 'eliminations']);
   assert.deepEqual(wallStandingsPlan(day2(), params('select=eliminations')).halves[0].view, 'groups', 'Select has no eliminations');
+});
+
+// ---- the Standings TV setting: the day's walls in the snapshot (§6.5, §7.13) ----
+
+const AUTO = { standings: 'auto', standingsSelect: 'auto', standingsPrime: 'auto', schedule: 'auto' };
+
+test('Day 1: walls.standings fixes the view; auto, absent or a view it lacks follows the play; &view= wins over it', () => {
+  const m = day1();
+  m.snapshot.walls = { ...AUTO, standings: 'playoffs' };
+  assert.deepEqual(wallStandingsPlan(m), { kind: 'rounds', view: 'playoffs', fixed: true });
+  assert.equal(wallStandingsPlan(m, params('view=round2')).view, 'round2', 'the backup link wins');
+  m.snapshot.walls = { ...AUTO };
+  assert.deepEqual(wallStandingsPlan(m), { kind: 'rounds', view: 'round1', fixed: false });
+  m.snapshot.walls = { standings: 'groups' };
+  assert.deepEqual(wallStandingsPlan(m), { kind: 'rounds', view: 'round1', fixed: false }, 'a view Day 1 lacks is ignored');
+  assert.equal(wallStandingsPlan(day1(), undefined, { standings: 'round2' }).view, 'round2', "the walls a page passes win over the snapshot's");
+});
+
+test('Day 2: standingsSelect and standingsPrime each fix their own half; the link wins over the setting', () => {
+  const m = day2();
+  m.snapshot.walls = { ...AUTO, standingsPrime: 'playoffs' };
+  assert.deepEqual(wallStandingsPlan(m).halves.map(h => [h.view, h.fixed]), [['groups', false], ['playoffs', true]]);
+  m.snapshot.walls = { ...AUTO, standingsSelect: 'playoffs', standingsPrime: 'playoffs' };
+  assert.deepEqual(wallStandingsPlan(m, params('prime=eliminations')).halves.map(h => h.view), ['playoffs', 'eliminations']);
+  m.snapshot.walls = { standingsSelect: 'eliminations' };
+  assert.equal(wallStandingsPlan(m).halves[0].fixed, false, 'Select has no eliminations: ignored');
+});
+
+test('the Standings TV card: a row per wall setting, its choices, the setting and what the wall shows now', () => {
+  const m1 = day1({ r1: true });
+  assert.deepEqual(standingsTvRows(m1, AUTO), [{ key: 'standings', division: null, views: ['round1', 'round2', 'playoffs'], setting: 'auto', view: 'round2' }]);
+  assert.deepEqual(standingsTvRows(m1, { ...AUTO, standings: 'round1' })[0].view, 'round1');
+  const m2 = day2({ select: true });
+  assert.deepEqual(standingsTvRows(m2, { ...AUTO, standingsPrime: 'playoffs' }), [
+    { key: 'standingsSelect', division: 'Select', views: ['groups', 'playoffs'], setting: 'auto', view: 'playoffs' },
+    { key: 'standingsPrime', division: 'Prime', views: ['eliminations', 'playoffs'], setting: 'playoffs', view: 'playoffs' },
+  ]);
+  assert.deepEqual(standingsTvRows(m2, null).map(r => r.setting), ['auto', 'auto'], 'no walls: every row on Auto');
 });
 
 // ---- the courts ----

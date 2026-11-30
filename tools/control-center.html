@@ -525,6 +525,19 @@
   .mc-wall-link b{font-family:'Barlow Condensed',sans-serif; font-size:15px; letter-spacing:.03em; text-transform:uppercase;}
   .mc-wall-link span{font-size:12px; color:var(--muted);}
   .mc-wall-link code{font-size:11.5px; color:var(--ink); overflow-wrap:anywhere;}
+  .mc-walls-side{display:grid; gap:16px; align-content:start; min-width:0;}
+  .sw-now{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; margin-bottom:6px;}
+  .sw-range{font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:700; line-height:1.1; color:var(--ink);}
+  .sw-mode{padding:2px 8px; border-radius:6px; background:rgba(20,27,44,.07); font-size:12px; font-weight:700; color:var(--ink);}
+  .seg{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); border:1px solid var(--ink); border-radius:10px; overflow:hidden; margin-top:4px;}
+  .seg button{min-height:44px; padding:0 10px; border:0; border-left:1px solid var(--ink); background:var(--white); color:var(--ink); font:600 14px 'Inter',sans-serif; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+  .seg button:first-child{border-left:0;}
+  .seg button[aria-pressed="true"]{background:var(--ink); color:var(--white); font-weight:700;}
+  .seg button:disabled{opacity:.55; cursor:progress;}
+  .seg button:focus-visible{outline:2px solid var(--navy); outline-offset:-3px;}
+  .tv-row + .tv-row{margin-top:14px; padding-top:14px; border-top:1px solid rgba(20,27,44,.1);}
+  .tv-row-title{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px; letter-spacing:.04em; text-transform:uppercase; margin:0 0 4px;}
+  .tv-now{font-size:14px; color:var(--ink); margin:0 0 4px;}
   .bp-sub{font-size:13px; color:var(--muted); margin:-4px 0 10px;}
   .bp-section + .bp-section{margin-top:14px;}
   .bp-section-title{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:15px; letter-spacing:.04em; text-transform:uppercase; margin:0 0 6px;}
@@ -552,7 +565,7 @@
     #liveResults.live-two{width:min(1880px, calc(100vw - 60px)); margin-left:calc((100% - min(1880px, calc(100vw - 60px))) / 2);}
   }
   @media (min-width:900px){
-    .mc-walls{grid-column:1 / -1;}
+    .mc-walls{grid-column:1 / -1; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);}
     .mc-wall-links{grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));}
     .bp-row{grid-template-columns:22px minmax(0,1fr) auto minmax(0,1.6fr); grid-template-areas:"label bar count note";}
     .bp-row--wide{grid-template-columns:64px minmax(0,1fr) auto minmax(0,1.6fr);}
@@ -1443,6 +1456,32 @@
       <!-- The desk's wall cards (pampanga-interclub-year-end-2026-spec.md §6.5), for an event ranked "inter-club":
            Bracket progress follows the standings wall, a row per bracket of the round it shows. -->
       <div class="mc-walls" id="mcWalls" style="display:none;">
+        <!-- The wall overrides (§6.5, §7.13): each card PUTs the day's walls setting (/v3/days/{day}/walls); the
+             republished snapshot moves every open wall. Schedule wall, then Standings TV, then Bracket progress. -->
+        <div class="mc-walls-side">
+          <section class="mc-card" id="scheduleWallSection">
+            <div class="mc-label-row">
+              <label class="search-label">Schedule wall</label>
+              <span class="mc-info-wrap"><button type="button" class="mc-info" aria-label="About Schedule wall" aria-expanded="false" aria-describedby="tipScheduleWall">i</button><span class="mc-tip" role="tooltip" id="tipScheduleWall">Moves both schedule walls together, from here. <b>Auto</b> follows the play: they move on when a slot's last match ends, not by the clock. <b>◀</b> and <b>▶</b> hold them one slot earlier or later; <b>Hold</b> keeps the slots shown now. It never moves the operator board.</span></span>
+            </div>
+            <div class="sw-now"><span class="sw-range" id="scheduleWallRange"></span><span class="sw-mode" id="scheduleWallMode"></span></div>
+            <div class="seg" id="scheduleWallButtons" role="group" aria-label="Schedule wall">
+              <button type="button" data-sw="auto">Auto</button>
+              <button type="button" data-sw="prev" aria-label="One slot earlier"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+              <button type="button" data-sw="next" aria-label="One slot later"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+              <button type="button" data-sw="hold">Hold</button>
+            </div>
+            <p class="organizer-hint wall-signin-hint" style="display:none; margin:8px 0 0;">Sign in to change this.</p>
+          </section>
+          <section class="mc-card" id="standingsTvSection">
+            <div class="mc-label-row">
+              <label class="search-label">Standings TV</label>
+              <span class="mc-info-wrap"><button type="button" class="mc-info" aria-label="About Standings TV" aria-expanded="false" aria-describedby="tipStandingsTv">i</button><span class="mc-tip" role="tooltip" id="tipStandingsTv">What the standings TV shows. On <b>Auto</b> it moves on by itself when a round's last matchup is played. Choosing a round holds it there until you press Auto. On Day 2 each half has its own choice.</span></span>
+            </div>
+            <div id="standingsTvBody"></div>
+            <p class="organizer-hint wall-signin-hint" style="display:none; margin:8px 0 0;">Sign in to change this.</p>
+          </section>
+        </div>
         <section class="mc-card" id="bracketProgressSection">
           <div class="mc-label-row">
             <label class="search-label" id="bracketProgressTitle">Bracket progress</label>
@@ -1618,7 +1657,9 @@ import { createCourtDialog } from '/lib/v1/views/court-dialog.js';
 import { createHubBar } from '/lib/v1/views/hub-bar.js';
 import { initialDayIndex, manilaIsoDate } from '/lib/v1/domain/initial-day.js';
 import { revealResults } from '/lib/v1/views/reveal.js';
-import { wallStandingsPlan, wallCourts } from '/lib/v1/domain/team-wall.js';
+import { wallStandingsPlan, wallCourts, standingsTvRows } from '/lib/v1/domain/team-wall.js';
+import { scheduleWallState, stepSlot, holdSlot } from '/lib/v1/domain/slot-window.js';
+import { buildScheduleData } from '/lib/v1/domain/schedule-grid.js';
 import { bracketProgress, wallScreenLinks } from '/lib/v1/domain/bracket-progress.js';
 
 // ============================================================================
@@ -3585,8 +3626,8 @@ const mcWallsEl = document.getElementById('mcWalls');
 const bracketProgressTitleEl = document.getElementById('bracketProgressTitle');
 const bracketProgressSubEl = document.getElementById('bracketProgressSub');
 const bracketProgressBodyEl = document.getElementById('bracketProgressBody');
-// What the standings wall shows now: the plan the Bracket progress card follows (team-wall.js).
-function standingsWallPlan(model){ return wallStandingsPlan(model); }
+// What the standings wall shows now, with the day's wall settings: the plan the Bracket progress card follows.
+function standingsWallPlan(model){ return wallStandingsPlan(model, undefined, currentWalls(model)); }
 function bracketRowHTML(row, ticked){
   const pct = row.total ? Math.round(row.done / row.total * 100) : 0;
   const finished = row.state === 'in' || row.state === 'type' || row.state === 'tie';
@@ -3628,8 +3669,125 @@ if(bracketProgressBodyEl) bracketProgressBodyEl.addEventListener('click', e => {
   saveBpDone(model.day.key, set);
   renderBracketProgress();
 });
+// ---- The wall overrides (pampanga-interclub-year-end-2026-spec.md §6.5, §7.13) ----
+// The day's walls setting is read from its snapshot (walls, beside isLive), so these cards work out what the walls
+// show now from the same snapshot and the same functions the walls use. A change is PUT to /v3/days/{day}/walls and
+// shown here at once; until a snapshot carries it (a second or two through the live Worker, about a minute through
+// GitHub), the setting just made stands in for the snapshot's.
+let WALLS_SENT = null;            // { dayKey, walls, until } after a successful PUT
+function currentWalls(model){
+  const own = (model && model.snapshot && model.snapshot.walls) || {};
+  if(WALLS_SENT && model && WALLS_SENT.dayKey === model.day.key && Date.now() < WALLS_SENT.until){
+    if(JSON.stringify(own) === JSON.stringify(WALLS_SENT.walls)) WALLS_SENT = null;
+    else return WALLS_SENT.walls;
+  }
+  return own;
+}
+const VIEW_LABEL = { auto: 'Auto', round1: 'Round 1', round2: 'Round 2', playoffs: 'Playoffs', groups: 'Groups', eliminations: 'Eliminations' };
+const scheduleWallRangeEl = document.getElementById('scheduleWallRange');
+const scheduleWallModeEl = document.getElementById('scheduleWallMode');
+const scheduleWallButtonsEl = document.getElementById('scheduleWallButtons');
+const standingsTvBodyEl = document.getElementById('standingsTvBody');
+let WALLS_BUSY = false;
+// The board's rows for the day on screen, as the schedule walls build them (domain/schedule-grid.js).
+function scheduleRowsOf(model){
+  return buildScheduleData(model.snapshot || {}, null, 'team', { pairs: model.event.pairs, seedLabels: model.event.seedLabels, round2: model.event.round2 }).rows;
+}
+function renderScheduleWallCard(model){
+  if(!scheduleWallRangeEl) return;
+  const walls = currentWalls(model);
+  const state = scheduleWallState(scheduleRowsOf(model), walls.schedule || null);
+  scheduleWallRangeEl.textContent = state ? (state.first === state.last ? state.first : `${state.first} – ${state.last}`) : 'No slots yet';
+  scheduleWallModeEl.textContent = state && state.held ? 'Held' : 'Auto, following play';
+  scheduleWallButtonsEl.querySelectorAll('button').forEach(b => {
+    if(b.dataset.sw === 'auto') b.setAttribute('aria-pressed', String(!(state && state.held)));
+    b.disabled = WALLS_BUSY || !state;
+  });
+}
+function renderStandingsTvCard(model){
+  if(!standingsTvBodyEl) return;
+  const walls = currentWalls(model);
+  const rows = standingsTvRows(model, walls);
+  const autoNote = row => {
+    const stage = row.views[0] === 'eliminations' ? 'eliminations' : 'groups';
+    if(row.division) return row.view === 'playoffs' ? `On Auto: its ${stage} have ended.` : `On Auto it moves to its playoffs when its ${stage} end.`;
+    if(row.view === 'playoffs') return 'On Auto: Round 2 has ended.';
+    if(row.view === 'round2') return 'On Auto it moves to the playoffs when Round 2 ends.';
+    return 'On Auto it moves to Round 2 when Round 1\'s last matchup is played, and to the playoffs when Round 2 ends.';
+  };
+  standingsTvBodyEl.innerHTML = rows.map(row => `<div class="tv-row">` +
+    (row.division ? `<h4 class="tv-row-title">${escapeHtml(row.division)}</h4>` : '') +
+    `<p class="tv-now">Showing <b>${escapeHtml(VIEW_LABEL[row.view] || row.view)}</b>${row.setting === 'auto' ? `. ${escapeHtml(autoNote(row))}` : ', held there.'}</p>` +
+    `<div class="seg" role="group" aria-label="${escapeHtml(row.division ? `Standings TV, ${row.division}` : 'Standings TV')}">` +
+    ['auto', ...row.views].map(v => `<button type="button" data-tv-key="${escapeHtml(row.key)}" data-tv-value="${escapeHtml(v)}" aria-pressed="${row.setting === v}"${WALLS_BUSY ? ' disabled' : ''}>${escapeHtml(VIEW_LABEL[v] || v)}</button>`).join('') +
+    `</div></div>`).join('');
+}
+function syncWallsSignIn(){
+  const signedIn = !!currentAuthToken();
+  if(scheduleWallButtonsEl) scheduleWallButtonsEl.style.display = signedIn ? '' : 'none';
+  if(standingsTvBodyEl) standingsTvBodyEl.querySelectorAll('.seg').forEach(el => { el.style.display = signedIn ? '' : 'none'; });
+  document.querySelectorAll('.wall-signin-hint').forEach(el => { el.style.display = signedIn ? 'none' : ''; });
+}
+async function putWalls(patch, what){
+  const day = currentDayIndex !== null ? DAYS[currentDayIndex] : null;
+  if(!day){ showToast('error', 'Pick a tournament day first.', 'walls'); return; }
+  const token = currentAuthToken();
+  if(!token){ showToast('error', 'Sign in at the top of Mission Control first.', 'walls'); return; }
+  WALLS_BUSY = true;
+  renderWallCards();
+  showToast('loading', `${what}…`, 'walls');
+  try {
+    const res = await fetch(`${CLOUD_RUN_BASE_URL}/v3/days/${encodeURIComponent(day.key)}/walls`, {
+      method: 'PUT',
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch),
+    });
+    const body = await res.json().catch(() => null);
+    if(!res.ok){
+      showToast('error', `Couldn't change it: ${friendlyApiMessage(body?.error || `HTTP ${res.status}`)}`, 'walls');
+    } else {
+      WALLS_SENT = { dayKey: day.key, walls: body.walls, until: Date.now() + 120000 };
+      showToast('ok', body.republished
+        ? (body.live && body.live.published
+            ? `${what}: done. The walls move within a few seconds.`
+            : `${what}: done. Published through GitHub, so the walls move within about a minute.`)
+        : `${what}: saved. No snapshot has been published yet for this day, so it takes effect on the first sync.`, 'walls');
+    }
+  } catch(err){
+    showToast('error', unreachableMessage(err), 'walls');
+  } finally {
+    WALLS_BUSY = false;
+    renderWallCards();
+  }
+}
+const slotLabel = key => (key && /^\d{4}$/.test(key)) ? formatMinutesAsClock(parseInt(key.slice(0, 2), 10) * 60 + parseInt(key.slice(2), 10)) : key;
+if(scheduleWallButtonsEl) scheduleWallButtonsEl.addEventListener('click', e => {
+  const btn = e.target.closest('[data-sw]');
+  const model = currentDayModel();
+  if(!btn || !model || WALLS_BUSY) return;
+  const rows = scheduleRowsOf(model);
+  const held = currentWalls(model).schedule || null;
+  const action = btn.dataset.sw;
+  if(action === 'auto') return putWalls({ schedule: 'auto' }, 'Schedule walls back to following the play');
+  const slot = action === 'prev' ? stepSlot(rows, held, -1) : action === 'next' ? stepSlot(rows, held, 1) : holdSlot(rows, held);
+  if(slot) putWalls({ schedule: slot }, `Schedule walls held from ${slotLabel(slot)}`);
+});
+if(standingsTvBodyEl) standingsTvBodyEl.addEventListener('click', e => {
+  const btn = e.target.closest('[data-tv-key]');
+  if(!btn || WALLS_BUSY) return;
+  const value = btn.dataset.tvValue;
+  const row = btn.closest('.tv-row').querySelector('.tv-row-title');
+  const who = row ? `Standings TV, ${row.textContent},` : 'Standings TV';
+  putWalls({ [btn.dataset.tvKey]: value }, value === 'auto' ? `${who} back to Auto` : `${who} set to ${VIEW_LABEL[value] || value}`);
+});
 function renderWallCards(){
   renderWallScreens();
+  const model = interClubEvent() ? currentDayModel() : null;
+  if(model && wallStandingsPlan(model)){
+    renderScheduleWallCard(model);
+    renderStandingsTvCard(model);
+    syncWallsSignIn();
+  }
   renderBracketProgress();
 }
 
@@ -4158,6 +4316,8 @@ function renderAuthStatus(){
   try{ if(attConsoleView) attConsoleRenderChrome(); }catch(e){ /* not initialised yet */ }
   if(attConsoleSignedIn() !== ATT_STATUS_SIGNED_IN) attStatusRestart();
   renderScheduleLauncher();
+  // The wall cards' buttons show only while signed in.
+  renderWallCards();
 }
 
 async function signIn(){

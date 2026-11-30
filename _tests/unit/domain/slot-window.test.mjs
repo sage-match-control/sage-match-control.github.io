@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildScheduleData } from '../../../lib/v1/domain/schedule-grid.js';
-import { slotInPlay, slotWindow, slotKey, splitCourts, backToNowState, BACK_TO_NOW_MS } from '../../../lib/v1/domain/slot-window.js';
+import { slotInPlay, slotWindow, slotKey, splitCourts, backToNowState, BACK_TO_NOW_MS, scheduleWallState, stepSlot, holdSlot } from '../../../lib/v1/domain/slot-window.js';
 
 const HEADER = 'matchNumber,matchUp,court,Schedule,CourtAssignment,teamCode1,team1Player1,team1Player2,team1Score,teamCode2,team2Player1,team2Player2,team2Score';
 const NL = String.fromCharCode(10);
@@ -123,4 +123,35 @@ test('"Back to now": following until the operator scrolls, the button for a minu
   assert.equal(backToNowState(t0, t0 + 59_999), 'away');
   assert.equal(backToNowState(t0, t0 + 60_000), 'return');
   assert.equal(backToNowState(t0, t0 + 10_000, 5_000), 'return', 'the delay can be given');
+});
+
+// ---- Mission Control's Schedule wall card (§6.5, §7.13) ------------------------------------------------------------
+
+test('the Schedule wall card says what the walls show: on Auto the slot in play on, held a slot of the day', () => {
+  assert.deepEqual(scheduleWallState(SIX, null), { held: false, start: 1, first: '9:25 AM', last: '10:40 AM' });
+  assert.deepEqual(scheduleWallState(SIX, 'auto'), scheduleWallState(SIX, null));
+  assert.deepEqual(scheduleWallState(SIX, '1015'), { held: true, start: 3, first: '10:15 AM', last: '11:05 AM' });
+  assert.deepEqual(scheduleWallState(SIX, '2359'), scheduleWallState(SIX, null), 'a held time that is no slot: the walls follow the play');
+  assert.equal(scheduleWallState([], null), null, 'a day with no slots');
+});
+
+test('◀ and ▶ from Auto start at the slot in play and hold the one before or after it', () => {
+  assert.equal(stepSlot(SIX, null, -1), '0900');
+  assert.equal(stepSlot(SIX, 'auto', 1), '0950');
+});
+
+test('◀ and ▶ from a held slot move the held slot one earlier or later', () => {
+  assert.equal(stepSlot(SIX, '1015', -1), '0950');
+  assert.equal(stepSlot(SIX, '1015', 1), '1040');
+});
+
+test("neither goes past the day's first or last slot", () => {
+  assert.equal(stepSlot(SIX, '0900', -1), '0900');
+  assert.equal(stepSlot(SIX, '1105', 1), '1105');
+  assert.equal(stepSlot([], null, 1), null, 'a day with no slots');
+});
+
+test('Hold keeps the slots shown now: the slot in play on Auto, the held slot when held', () => {
+  assert.equal(holdSlot(SIX, null), '0925');
+  assert.equal(holdSlot(SIX, '1040'), '1040');
 });
