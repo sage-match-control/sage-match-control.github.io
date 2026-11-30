@@ -2325,7 +2325,7 @@ const scoreDialog = createScoreDialog({
   onFixtureSave(s, a, b){
     const m = MATCHES.find(x => x.num === s.num && x.facility === s.facility);
     if(m){ m.t1Score = a; m.t2Score = b; m.played = a !== null; }
-    if(CURRENT_TYPE === 'team') MODEL.team = { ...MODEL.team, ...Teams.buildTeamData(MODEL.matches, MODEL.standings, { scoring: CURRENT_EVENT_CONFIG && CURRENT_EVENT_CONFIG.teamScoring }) };
+    if(CURRENT_TYPE === 'team') MODEL.team = { ...MODEL.team, ...Teams.buildTeamData(MODEL.matches, MODEL.standings, { scoring: CURRENT_EVENT_CONFIG && CURRENT_EVENT_CONFIG.teamScoring, round2: CURRENT_EVENT_CONFIG && CURRENT_EVENT_CONFIG.round2 }) };
     refreshLineupCheck();
     finder.refresh();
     if(CURRENT_VIEW === 'standings') renderStandings(); // a bracket card shows the new score at once (a live save waits for the snapshot)
