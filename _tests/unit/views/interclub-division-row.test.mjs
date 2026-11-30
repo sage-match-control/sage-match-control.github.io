@@ -201,3 +201,15 @@ test('createTeams without divisionBar (Control Center): no division, the Standin
   assert.equal(teams.setDivision('Prime'), false);
   delete globalThis.localStorage;
 });
+
+test('Standings: the key line names the open division\'s columns only', () => {
+  const m = day2();
+  const key = html => (html.match(/class="gt-key">([^<]*)</) || [])[1];
+  for(const choice of ['all', 'A']){
+    const select = key(teamStandingsTabsHTML(m, { tab: 'Select', choice }, {}, { divisionBar: true }));
+    assert.equal(select, 'MU matchups won–lost · M matches won–lost · PD point differential (PF − PA)', `Select, ${choice}: no Prime part`);
+  }
+  assert.equal(key(teamStandingsTabsHTML(m, { tab: 'Prime', choice: 'eliminations' }, {}, { divisionBar: true })),
+    'MU matchups won–lost · Pts match points (3, 2, 1, 0) · PD point differential (PF − PA) · PF, PA and PD count MD and WD only',
+    'Prime: Pts in place of M, no "Prime\'s"');
+});
