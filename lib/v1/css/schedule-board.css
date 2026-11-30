@@ -657,6 +657,10 @@ body{
 .team-mark path{ stroke:rgba(3,37,25,.55); stroke-width:.9; stroke-linejoin:round; }
 /* On a deep tint of its own colour a mark needs a light halo to stand off the card. */
 .team-tint .team-mark{ filter:drop-shadow(0 0 1.2px var(--white)) drop-shadow(0 0 .6px var(--white)); }
+/* A team's logo (views/team-mark.js, events.json display.teamLogos) in the mark's place: a little larger than a
+   shape, since a club's logo carries detail, but only just: a board cell is narrow and the name beside it is
+   clipped first. Square, the whole logo shown whatever its proportions. */
+.team-logo{ display:inline-block; flex:none; width:1.2em; height:1.2em; margin-right:.25em; vertical-align:-.25em; object-fit:contain; }
 
 /* A team event whose teams have colours: the card's left part is the left team's colour and its right part the
    right team's (--team-a, --team-b, set by teamTintStyle), each a 60% tint over white, meeting in a short blend

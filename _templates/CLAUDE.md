@@ -295,6 +295,15 @@ meeting another team in a matchup won on total points (or on games won, with
      none. Pick colours that stay apart for colour-blind readers (the
      Millennium Invitational's are Okabe–Ito). Anything but `#RGB` or
      `#RRGGBB` is dropped with a console warning.
+   - A team event whose teams have logos (an inter-club event's club logos)
+     puts one file per team in `events/<event-key>/assets/teams/<code>.png`
+     and adds `display.teamLogos`, keyed by the group-stage team code, each
+     path relative to the event's folder:
+     `"teamLogos": { "A1": "assets/teams/A1.png" }`. The logo stands where
+     the mark would, before the team's name, on the Hub, its walls, the
+     board and Control Center. Anything but an image path on the site
+     (letters, digits, `. _ - /`, ending `.png`, `.webp`, `.jpg`,
+     `.jpeg` or `.svg`) is dropped with a console warning.
    - A team event with lineup rules (which pair is which kind, who counts as
      advanced, captains out of Mixed) adds `lineupRules` on the event; Control
      Center then warns about each lineup that breaks one. The shape is in

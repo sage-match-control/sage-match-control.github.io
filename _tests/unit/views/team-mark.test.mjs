@@ -37,3 +37,30 @@ test('the tint names each side that has a mark, left then right', () => {
   assert.equal(teamTintStyle(red, null), '--team-a:#D55E00');
   assert.equal(teamTintStyle(null, null), '');
 });
+
+// ---- a team's logo (events.json display.teamLogos, EventConfig.teamLogos) ------------------------------------------
+
+const LOGOS = { A1: '/events/e/assets/teams/A1.png', Red: '/events/e/assets/teams/Red.png' };
+
+test('a team with a logo gets it in its mark, with its colour and shape when it has those too', () => {
+  assert.deepEqual(teamMarkOf({}, 'A1', LOGOS), { logo: '/events/e/assets/teams/A1.png' });
+  assert.deepEqual(teamMarkOf(undefined, 'A1', LOGOS), { logo: '/events/e/assets/teams/A1.png' });
+  assert.deepEqual(teamMarkOf(COLORS, 'Red', LOGOS), { color: '#D55E00', shape: 'circle', logo: '/events/e/assets/teams/Red.png' });
+  assert.deepEqual(teamMarkOf(COLORS, 'Sky', LOGOS), { color: '#56B4E9', shape: 'plus' }, 'no logo: the mark as before');
+  assert.equal(teamMarkOf({}, 'B1', LOGOS), null);
+  assert.equal(teamMarkOf({}, 'toString', LOGOS), null, 'only the map’s own keys');
+  assert.equal(teamMarkOf({}, null, LOGOS), null, 'a playoff slot with no team yet');
+});
+
+test('a mark with a logo draws the logo in place of the shape, hidden from screen readers (the name follows it)', () => {
+  assert.equal(teamMarkHTML({ logo: '/events/e/assets/teams/A1.png' }),
+    '<img class="team-logo" src="/events/e/assets/teams/A1.png" alt="" aria-hidden="true">');
+  assert.match(teamMarkHTML({ color: '#D55E00', shape: 'circle', logo: '/x.png' }), /^<img class="team-logo" src="\/x.png"/);
+  assert.doesNotMatch(teamMarkHTML({ logo: '"><script>' }), /<script>/, 'the path is escaped');
+});
+
+test('a side whose mark is only a logo adds nothing to the tint', () => {
+  const logo = teamMarkOf({}, 'A1', LOGOS), red = teamMarkOf(COLORS, 'Red', LOGOS);
+  assert.equal(teamTintStyle(logo, logo), '');
+  assert.equal(teamTintStyle(logo, red), '--team-b:#D55E00');
+});

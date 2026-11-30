@@ -43,6 +43,11 @@ body.hub-wall > :not(#hubWall){ display:none !important; }
 .hw-team{ display:flex; flex-direction:column; min-width:0; }
 .hw-team:last-child{ text-align:right; }
 .hw-name{ font-size:.75em; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* A team's logo (views/team-mark.js, events.json display.teamLogos) in the mark's place: a little larger than a
+   shape, since a club's logo carries detail; square, the whole logo shown whatever its proportions. */
+.team-logo{ display:inline-block; flex:none; width:1.4em; height:1.4em; margin-right:.4em; vertical-align:-.35em; object-fit:contain; }
+/* On the live wall the team's name is small (the players lead), so its logo is drawn larger than the name. */
+.hw-name .team-logo{ width:2.6em; height:2.6em; vertical-align:-.9em; }
 /* The players: the most prominent text on the card after the score (§6.2). */
 .hw-players{ font-size:1.12em; font-weight:800; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .hw-players i{ font-style:normal; font-weight:400; color:var(--ink-soft); margin:0 .3em; }

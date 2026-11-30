@@ -98,3 +98,25 @@ test('a day of neither shape has no standings wall; the head names the event and
   assert.match(wallStandingsHTML(m, wallStandingsPlan(m)).html, /No standings wall for this day/);
   assert.match(wallHeadHTML(m, 'Live matches', 'Dec 5'), /<span class="hw-event">Plain<\/span>\s*<b class="hw-title">Live matches<\/b><span class="hw-note">Dec 5<\/span>/);
 });
+
+// Phase 12 (§7.14): each team's logo where its mark sits, from events.json's display.teamLogos.
+const LOGOS = Object.fromEntries(['A1', 'A2', 'B1', 'B2', 'SA1', 'PA'].map(c => [c, `/events/e/assets/teams/${c}.png`]));
+const withLogos = m => ({ ...m, event: { ...m.event, teamLogos: LOGOS } });
+const logo = c => `<img class="team-logo" src="/events/e/assets/teams/${c}.png" alt="" aria-hidden="true">`;
+
+test('the walls show each team\'s logo before its name: the live wall, every table, and a typed-in seat; none without logos', () => {
+  const live = wallLiveHTML(withLogos(day1({ live: true })));
+  assert.ok(live.includes(`<span class="hw-name">${logo('A1')}Team A1</span>`), 'live wall, left team');
+  assert.ok(live.includes(`<span class="hw-name">${logo('A2')}Team A2</span>`), 'live wall, right team');
+  const r1 = withLogos(day1({ r1: true }));
+  assert.ok(wallStandingsHTML(r1, wallStandingsPlan(r1, new URLSearchParams('view=round1'))).html.includes(`<td class="tm">${logo('B2')}Team B2</td>`), 'Round 1');
+  assert.ok(wallStandingsHTML(r1, wallStandingsPlan(r1)).html.includes(`<td class="tm">${logo('A1')}Team A1<small>Winner of A</small>`), 'Round 2: the seat\'s typed team');
+  const po = withLogos(day1());
+  assert.doesNotMatch(wallStandingsHTML(po, wallStandingsPlan(po, new URLSearchParams('view=playoffs'))).html, /team-logo/, 'no seat decided yet');
+  const d2 = withLogos(day2());
+  assert.ok(wallStandingsHTML(d2, wallStandingsPlan(d2)).html.includes(`<td class="tm">${logo('PA')}Prime A</td>`), 'Day 2, Prime');
+  assert.ok(wallLiveHTML(d2).includes(`${logo('PA')}Prime A`), 'Day 2, live: the Prime matchup on court');
+  for (const m of [day1({ live: true }), day1({ r1: true }), day2()]) {
+    assert.doesNotMatch(wallLiveHTML(m) + wallStandingsHTML(m, wallStandingsPlan(m)).html, /team-logo|team-mark/);
+  }
+});

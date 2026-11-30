@@ -145,6 +145,33 @@ test('eventConfigFrom gives a team event its colours from display.teamColors, he
   assert.equal(warn.mock.calls[0].arguments[0], 'events.json: display.teamColors for list must be an object of team code -> hex colour; ignoring it');
 });
 
+test('eventConfigFrom gives a team event its logos from display.teamLogos, each from the event\'s own folder; {} without them', t => {
+  const warn = mock.method(console, 'warn', () => {});
+  t.after(() => warn.mock.restore());
+  const teamLogos = {
+    A1: 'assets/teams/A1.png', SA1: 'assets/teams/SA1.webp', PA: '/assets/clubs/PA.svg', N4: 'assets/teams/N-4_x.JPG',
+    Up: '../other/x.png', Far: 'https://example.com/x.png', Host: '//example.com/x.png', Js: 'javascript:alert(1)',
+    Text: 'assets/teams/A1.txt', Space: 'assets/A 1.png', Quote: 'assets/"x.png', Num: 7, Empty: '',
+  };
+  const registry = { events: {
+    e: { type: 'team', display: { teamLogos } },
+    old: { type: 'team', pagesArchived: true, display: { teamLogos: { A1: 'assets/teams/A1.png', PA: '/assets/PA.png' } } },
+    plain: { type: 'team' },
+    list: { type: 'team', display: { teamLogos: ['a.png'] } },
+  } };
+  assert.deepEqual(eventConfigFrom(registry, 'e').teamLogos, {
+    A1: '/events/e/assets/teams/A1.png', SA1: '/events/e/assets/teams/SA1.webp', PA: '/assets/clubs/PA.svg', N4: '/events/e/assets/teams/N-4_x.JPG',
+  });
+  assert.deepEqual(warn.mock.calls.map(c => c.arguments[0]),
+    ['Up', 'Far', 'Host', 'Js', 'Text', 'Space', 'Quote', 'Num', 'Empty'].map(k => `events.json: display.teamLogos.${k} for e is not an image path on this site; ignoring it`));
+  warn.mock.resetCalls();
+  assert.deepEqual(eventConfigFrom(registry, 'old').teamLogos, { A1: '/events/archives/old/assets/teams/A1.png', PA: '/assets/PA.png' }, 'an archived event\'s folder');
+  assert.deepEqual(eventConfigFrom(registry, 'plain').teamLogos, {}, 'without the map, none');
+  assert.equal(warn.mock.callCount(), 0);
+  assert.deepEqual(eventConfigFrom(registry, 'list').teamLogos, {});
+  assert.equal(warn.mock.calls[0].arguments[0], 'events.json: display.teamLogos for list must be an object of team code -> image path; ignoring it');
+});
+
 test('eventConfigFrom agrees with the fixture events', () => {
   const registry = loadFixtureRegistry();
   for (const key of Object.keys(registry.events)) assert.deepEqual(JSON.parse(JSON.stringify(eventConfigFrom(registry, key))), JSON.parse(JSON.stringify(eventConfig(key))), key);

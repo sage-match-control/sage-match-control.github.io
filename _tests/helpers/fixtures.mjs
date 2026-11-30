@@ -134,6 +134,8 @@ export function eventConfig(eventKey) {
     teamScoring: e.teamScoring === 'games' || (e.teamScoring === undefined && e.teamRanking === 'inter-club') ? 'games' : 'points',
     scoring: e.scoring ? { to: e.scoring.to ?? 11, winBy: e.scoring.winBy, podiumWinBy: e.scoring.podiumWinBy ?? e.scoring.winBy } : null,
     teamColors: (e.display && e.display.teamColors) || {},
+    teamLogos: Object.fromEntries(Object.entries((e.display && e.display.teamLogos) || {}).map(([code, p]) =>
+      [code, p.startsWith('/') ? p : `/events/${e.pagesArchived === true ? 'archives/' : ''}${eventKey}/${p}`])),
     seedLabels: (e.display && e.display.seedLabels) || {},
     playoffSeats: (e.display && e.display.playoffSeats) || {},
     lineupReveal: e.lineupReveal === true,

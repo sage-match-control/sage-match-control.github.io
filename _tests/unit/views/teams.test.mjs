@@ -519,3 +519,28 @@ test('a two-team tie reads Tied · playoff game, with no point target', () => {
   assert.equal((html.match(/<span class="tie-pill" title="Level on every tiebreaker: a playoff game decides it">Tied · playoff game<\/span>/g) || []).length, 2);
   assert.doesNotMatch(html, /to 5/);
 });
+
+test('teamLogos: every team name has its logo in place of a mark, and a card with only logos is not tinted', () => {
+  const demo = 'team-demo-2026';
+  const cm = buildDayModel(eventConfig(demo), eventConfig(demo).days[0], loadSnapshot(demo), { now: caseTime(demo), alwaysLive: true });
+  const m = { ...cm, event: { ...cm.event, teamColors: {}, teamLogos: { A: '/events/team-demo-2026/assets/teams/A.png', B: '/events/team-demo-2026/assets/teams/B.png' } } };
+  const ACES = /<img class="team-logo" src="\/events\/team-demo-2026\/assets\/teams\/A.png" alt="" aria-hidden="true">Aces/;
+  const index = buildTeamIndex(m);
+  const aces = index.find(e => e.kind === 'team' && e.base === 'A');
+  const mu = m.team.matchups.find(x => x.stage === null && x.group !== null && x.side1 === 'A' && x.side2 === 'B');
+  const live = m.matches.find(x => x.t1p1 !== 'TBD' && x.t1.startsWith('A_'));
+  for (const [what, html] of [
+    ['matchup card', matchupCardHTML(m, mu, {}, new Set(), {})],
+    ['bracket table', teamStandingsHTML(m, {}, {})],
+    ['live row', liveRowHTML(m, 'Court 1', live)],
+    ['team result', teamResultHTML(m, aces, new Set(), {})],
+    ['autocomplete', autocompleteHTML([aces])],
+    ['intro', introHTML(m, index, 'x', new Set(), {})],
+    ['roster card', rosterCardHTML(m, 'A', {})],
+  ]) assert.match(html, ACES, what);
+  assert.deepEqual(aces.mark, { logo: '/events/team-demo-2026/assets/teams/A.png' });
+  assert.doesNotMatch(matchupCardHTML(m, mu, {}, new Set(), {}), /team-tint|team-mark/, 'logos only: no tint, no shape');
+  // A playoff side takes its team's logo once the organiser has typed the team in.
+  const sf = m.team.matchups.find(x => x.side1 === 'SF-A' && x.side2 === 'SF-4');
+  assert.equal((matchupCardHTML(m, sf, {}, new Set(), {}).match(/class="team-logo"/g) || []).length, 1, 'SF-A is Aces; SF-4 is still TBD');
+});
