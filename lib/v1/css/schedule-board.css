@@ -559,7 +559,7 @@ body{
   }
 
   /* The logo, then the event title beside it, behind a thin rule. A 30px logo keeps the header at 46px, which
-     PRINT_SLOTS_PER_PAGE allows for. */
+     PRINT_ROWS_PX allows for. */
   .print-head-left{ display:flex; align-items:center; gap:10px; }
 
   .print-logo{ display:block; height:30px; width:auto; flex:none; }
@@ -594,7 +594,8 @@ body{
     color:var(--ink-soft);
   }
 
-  /* Compact enough that all 15 slots clear a single sheet's height. */
+  /* Compact, so a sheet holds a good share of the day. The card heights these give are PRINT_CARD_PX in
+     apps/schedule-board.js, which cuts the day into sheets by them: change one, re-measure the other. */
   .print-grid{ gap:2px; padding:0; }
 
   .print-grid .cell{ min-height:0; padding:2px 5px 3px; border-radius:4px; }
