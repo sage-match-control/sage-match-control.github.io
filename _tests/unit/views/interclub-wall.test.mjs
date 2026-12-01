@@ -60,8 +60,10 @@ test('the live wall on Day 2: the division\'s stripe and chip, a Prime decider n
 
 test('the standings wall, Round 1: every bracket\'s table with Matchups, Matches, PF, PA and PD, each leader marked', () => {
   const m = day1({ r1: true });
-  const { title, html } = wallStandingsHTML(m, wallStandingsPlan(m, new URLSearchParams('view=round1')));
-  assert.equal(title, 'Round 1');
+  const { title, stage, html } = wallStandingsHTML(m, wallStandingsPlan(m, new URLSearchParams('view=round1')));
+  // The head reads "Standings", then the stage.
+  assert.equal(title, 'Standings');
+  assert.equal(stage, 'Round 1');
   assert.equal((html.match(/class="hw-table"/g) || []).length, 2);
   assert.match(html, /<th class="wl" title="Matchups won–lost">Matchups<\/th><th class="wl">Matches<\/th><th class="pt">PF<\/th><th class="pt">PA<\/th><th class="ms">PD<\/th>/);
   assert.equal((html.match(/<tr class="lead">/g) || []).length, 2, 'one leader a bracket');
@@ -75,8 +77,9 @@ test('the standings wall, Round 1: every bracket\'s table with Matchups, Matches
 
 test('the standings wall, Round 2: a seat\'s team with "Winner of A" under it', () => {
   const m = day1({ r1: true });
-  const { title, html } = wallStandingsHTML(m, wallStandingsPlan(m));
-  assert.equal(title, 'Round 2');
+  const { title, stage, html } = wallStandingsHTML(m, wallStandingsPlan(m));
+  assert.equal(title, 'Standings');
+  assert.equal(stage, 'Round 2');
   assert.match(html, /<td class="tm"><span class="tm-in">Team A1<\/span><small>Winner of A<\/small>/);
 });
 
@@ -89,7 +92,9 @@ test('the standings wall, Playoffs: the tree with its seeds, its boxes and Gold'
 
 test('Day 2\'s standings wall: two halves, each in its division\'s colour; Prime\'s table with Match pts, Played and its key', () => {
   const m = day2();
-  const { html } = wallStandingsHTML(m, wallStandingsPlan(m));
+  const { title, stage, html } = wallStandingsHTML(m, wallStandingsPlan(m));
+  assert.equal(title, 'Standings');
+  assert.equal(stage, 'Select Groups · Prime Eliminations', "each half's stage");
   assert.equal((html.match(/<section class="hw-half"/g) || []).length, 2);
   assert.match(html, /<section class="hw-half" style="--div:#3E5C76"><h2 class="hw-half-title"><span>Select<\/span>Groups<\/h2>/);
   assert.match(html, /<section class="hw-half" style="--div:#8E3B46"><h2 class="hw-half-title"><span>Prime<\/span>Eliminations<\/h2>/);
@@ -111,6 +116,21 @@ test('a day of neither shape has no standings wall; the head names the event and
     ['teamCode,teamName,totalPoints,totalOpponentPoints,quotient,bracket', 'A,Aces,0,0,-,1', 'B,Bolts,0,0,-,1'].join(NL), mu('A v B', 'A', 'B', WIN));
   assert.match(wallStandingsHTML(m, wallStandingsPlan(m)).html, /No standings wall for this day/);
   assert.match(wallHeadHTML(m, 'Live matches', 'Dec 5'), /<span class="hw-event">Plain<\/span>\s*<b class="hw-title">Live matches<\/b><span class="hw-note">Dec 5<\/span>/);
+});
+
+test('the head as the Hub bar: the SAGE logo, then the title graphic in place of the name', () => {
+  num = 0;
+  const m = modelOf(eventConfigFrom({ events: { e: { type: 'team', title: 'Plain', days: {} } } }, 'e'),
+    ['teamCode,teamName,totalPoints,totalOpponentPoints,quotient,bracket', 'A,Aces,0,0,-,1', 'B,Bolts,0,0,-,1'].join(NL), mu('A v B', 'A', 'B', WIN));
+  const head = wallHeadHTML(m, 'Live matches', 'Dec 5', { logo: '/assets/logo-landscape.png', art: 'assets/title.webp' });
+  assert.match(head, /^<header class="hw-head hw-head-art"><img class="hw-logo" src="\/assets\/logo-landscape.png" alt="S.A.G.E. Match Control Experts" height="36"><img class="hw-art" src="assets\/title.webp" alt="Plain" height="56">\s*<b class="hw-title">Live matches<\/b>/);
+  assert.doesNotMatch(head, /hw-event/);
+  assert.doesNotMatch(head, /hw-stage/, 'no stage unless given');
+  assert.match(wallHeadHTML(m, 'Standings', 'Dec 5', { stage: 'Round 1' }),
+    /<b class="hw-title">Standings<\/b><span class="hw-stage">Round 1<\/span><span class="hw-note">Dec 5<\/span>/);
+  // A logo without a graphic: the dark strip, the logo before the event's name.
+  assert.match(wallHeadHTML(m, 'Live matches', '', { logo: '/assets/logo-landscape-white.png' }),
+    /^<header class="hw-head"><img class="hw-logo" src="\/assets\/logo-landscape-white.png"[^>]*><span class="hw-event">Plain<\/span>/);
 });
 
 // Phase 12 (§7.14): each team's logo where its mark sits, from events.json's display.teamLogos.

@@ -16,6 +16,21 @@ body.hub-wall > :not(#hubWall){ display:none !important; }
 .hw-event{ font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.95em; letter-spacing:.12em; text-transform:uppercase; opacity:.85; }
 .hw-title{ font-family:'Archivo Black',sans-serif; font-weight:400; font-size:1.45em; }
 .hw-note{ margin-left:auto; font-size:.85em; opacity:.85; }
+/* The stage after the standings wall's name ("Round 1"), as the schedule wall's courts after "Schedule". */
+.hw-stage{ margin-left:-.2em; font-weight:500; font-size:.85em; }
+/* The SAGE landscape logo first, as on the schedule wall's bar, then a thin rule. */
+.hw-logo{ display:block; flex:none; align-self:center; width:auto; height:2.3em; padding-right:1em; border-right:1px solid color-mix(in srgb, var(--white) 22%, transparent); }
+/* A title graphic (the Hub banner's h1.title-art; views/hub-wall.js): the head as the Hub's bar on a computer
+   (css/hub-bar.css .hub-bar-art-on), a strip of the page's paper with an orange rule under it, the SAGE logo in colour,
+   the graphic in place of the event's name and the type in the ink. */
+.hw-head.hw-head-art{
+  align-items:center; padding-top:.3em; padding-bottom:.3em;
+  background:var(--hub-bar-art-bg, var(--paper)); color:var(--ink);
+  border-bottom:.2em solid var(--green);
+}
+.hw-head-art .hw-logo{ border-right-color:color-mix(in srgb, var(--ink) 22%, transparent); }
+.hw-head-art .hw-art{ display:block; flex:none; width:auto; height:4em; }
+.hw-head-art .hw-note{ color:var(--ink-soft); opacity:1; }
 .hw-body{ flex:1; min-height:0; padding:.7em 1.2em; box-sizing:border-box; }
 .hw-empty{ padding:3em; text-align:center; font-size:1.4em; color:var(--ink-soft); }
 

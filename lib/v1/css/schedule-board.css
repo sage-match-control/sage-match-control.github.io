@@ -203,6 +203,68 @@ body{
   padding-left:11px; border-left:1px solid rgba(255,255,255,.22);
 }
 
+/* ---------- A TITLE GRAPHIC ----------
+   A page whose event has a title graphic (`.bezel.bezel-art-on` with `img.bezel-art` after the SAGE logo) draws the
+   bar as the Hub's bar does on a computer (css/hub-bar.css, .hub-bar-art-on): a strip of the page's paper
+   (--hub-bar-art-bg) with an orange rule under it, the SAGE logo in colour, the graphic beside it in place of the
+   title (the h1 stays for screen readers and the print sheets), and the bar's text and buttons drawn dark on it.
+   Without these rules (a cached older stylesheet) the graphic shows at the logo's size beside the text title. */
+.bezel.bezel-art-on{
+  background:var(--hub-bar-art-bg, var(--paper));
+  border-bottom:3px solid var(--green);
+  border-radius:0;
+  padding-top:4px; padding-bottom:4px;
+  box-shadow:0 10px 30px -14px color-mix(in srgb, var(--navy-deep) 35%, transparent);
+}
+
+.bezel.bezel-art-on img.bezel-art{ width:auto; height:62px; }
+
+.bezel.bezel-art-on .bezel-logo + .bezel-art{ padding-left:14px; border-left:1px solid color-mix(in srgb, var(--ink) 22%, transparent); }
+
+.bezel.bezel-art-on .titles{
+  position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;
+}
+
+.bezel.bezel-art-on .meta{ color:var(--ink-soft); }
+
+.bezel-art-on .courtfilter,
+.bezel-art-on .venuefilter,
+.bezel-art-on .dayfilter,
+.bezel-art-on .legend-live{ border-left-color:color-mix(in srgb, var(--ink) 22%, transparent); }
+
+.bezel-art-on .cf-label{ color:var(--ink-soft); }
+
+.bezel-art-on .cf-btn,
+.bezel-art-on .bezel-export,
+.bezel-art-on .bezel-toggle{ border-color:color-mix(in srgb, var(--ink) 30%, transparent); color:var(--ink); }
+
+.bezel-art-on .cf-btn:hover,
+.bezel-art-on .bezel-toggle:hover{ border-color:var(--green); color:var(--ink); }
+
+.bezel-art-on .cf-btn.on{ background:var(--navy); border-color:var(--navy); color:var(--white); }
+
+.bezel-art-on .day-select{
+  border-color:color-mix(in srgb, var(--ink) 30%, transparent); color:var(--ink);
+  background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" stroke="%232B2A28" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+}
+
+.bezel-art-on .legend-item{ color:var(--ink); }
+
+/* Live's word in the ink: the orange is a fill on paper, never a text colour; its dot (white on the dark bar) in it. */
+.bezel-art-on .legend-live{ color:var(--ink); }
+
+.bezel-art-on .legend-live .dot{ width:8px; height:8px; background:var(--green); }
+
+/* Folded, the graphic and the logo keep their heights, as on the Hub's walls. */
+.bezel.bezel-art-on.compact{ padding-top:4px; padding-bottom:4px; }
+
+.bezel.bezel-art-on.compact img.bezel-logo{ height:34px; }
+
+@media screen and (max-width: 980px) {
+  .bezel.bezel-art-on img.bezel-art{ order:1; height:44px; }
+  .bezel.bezel-art-on .bezel-logo + .bezel-art{ padding-left:10px; margin-right:auto; }
+}
+
 /* ---------- GRID ---------- */
 .grid-wrap{ overflow:auto; flex:1 1 auto; min-height:0; position:relative; }
 
@@ -765,6 +827,12 @@ body{
   /* The court filter stays, so each screen picks its own courts from the one link (kept in it as ?courts= through
      a refresh); the chevron then folds the header away with it (?compact=1). */
   .board-wall .bezel .dayfilter, .board-wall .bezel .venuefilter, .board-wall .bezel .bezel-export{ display:none; }
+  /* The header's line as the Hub's walls head theirs (css/hub-wall.css .hw-title, .hw-note): "Schedule", then the
+     courts this screen shows. */
+  .board-wall .bezel .meta{ display:flex; align-items:baseline; gap:14px; letter-spacing:0; text-transform:none; }
+  .board-wall .meta .wall-title{ font-family:'Archivo Black',sans-serif; font-weight:400; font-size:22px; line-height:1; color:var(--white); }
+  .board-wall .meta .wall-scope{ font-family:'Inter',sans-serif; font-weight:500; font-size:13px; }
+  .board-wall .bezel-art-on .meta .wall-title{ color:var(--ink); }
   .board-wall .sched-grid{
     --fs:var(--wall-fs, 18px);
     grid-template-columns:calc(var(--fs) * 5) repeat(var(--cols,9), minmax(0, 1fr));
