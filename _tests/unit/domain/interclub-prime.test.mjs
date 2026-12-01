@@ -148,9 +148,9 @@ test('the Prime table: # · Team · MU · Pts · PF · PA · PD, titled Prime, r
   const html = groupTableHTML(model, 'Prime', model.standings.filter(s => s.bracket === 'Prime'));
   assert.match(html, /<h3 class="group-title">Prime</);
   assert.match(html, /<th class="num" title="Matchups won–lost">MU<\/th><th class="num" title="Match points: 3 for a 2–0 win, 2 for 2–1, 1 for 1–2">Pts<\/th><th class="num">PF<\/th><th class="num">PA<\/th><th class="num" title="Point differential \(PF − PA\)">PD<\/th><\/tr>/);
-  assert.match(html, /<td class="tm">Prime PC[\s\S]*?<td class="num">1–0<\/td>\s*<td class="num">3<\/td>\s*<td class="num">22<\/td>\s*<td class="num">10<\/td>\s*<td class="q">\+12<\/td>/);
-  assert.match(html, /<td class="tm">Prime PA[\s\S]*?<td class="num">1–0<\/td>\s*<td class="num">2<\/td>\s*<td class="num">16<\/td>\s*<td class="num">16<\/td>\s*<td class="q">0<\/td>/);
-  assert.deepEqual([...html.matchAll(/<td class="tm">Prime (P[A-G])/g)].map(x => x[1]).slice(0, 2), ['PC', 'PA'], 'match points first');
+  assert.match(html, /<td class="tm">(?:<[^>]+>)*Prime PC[\s\S]*?<td class="num">1–0<\/td>\s*<td class="num">3<\/td>\s*<td class="num">22<\/td>\s*<td class="num">10<\/td>\s*<td class="q">\+12<\/td>/);
+  assert.match(html, /<td class="tm">(?:<[^>]+>)*Prime PA[\s\S]*?<td class="num">1–0<\/td>\s*<td class="num">2<\/td>\s*<td class="num">16<\/td>\s*<td class="num">16<\/td>\s*<td class="q">0<\/td>/);
+  assert.deepEqual([...html.matchAll(/<td class="tm">(?:<[^>]+>)*Prime (P[A-G])/g)].map(x => x[1]).slice(0, 2), ['PC', 'PA'], 'match points first');
 });
 
 test('Day 2\'s Standings: Select\'s brackets keep MU and M; the key adds match points and PD from MD and WD', () => {

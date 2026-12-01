@@ -103,10 +103,10 @@ test('Standings keep Round 1 and Round 2 apart: two sections, Round 2\'s tables 
   assert.match(round2, /<h3 class="group-title">Bracket 1/);
   assert.match(round2, /<h3 class="group-title">Bracket 2/);
   assert.match(round2, /Winner of B · TBD/, 'an untyped seat reads its placeholder');
-  assert.match(round2, /<td class="tm">Team A1[\s\S]*?<td class="num">1–0<\/td>\s*<td class="num">3–0<\/td>/);
+  assert.match(round2, /<td class="tm">(?:<[^>]+>)*Team A1[\s\S]*?<td class="num">1–0<\/td>\s*<td class="num">3–0<\/td>/);
   const round1 = html.slice(html.indexOf('>Round 1<'), html.indexOf('>Round 2<'));
   assert.doesNotMatch(round1, /RR2|Winner of/);
-  assert.match(round1, /<td class="tm">Team A1[\s\S]*?<td class="num">1–0<\/td>\s*<td class="num">3–0<\/td>\s*<td class="num">33<\/td>/);
+  assert.match(round1, /<td class="tm">(?:<[^>]+>)*Team A1[\s\S]*?<td class="num">1–0<\/td>\s*<td class="num">3–0<\/td>\s*<td class="num">33<\/td>/);
   // Bracket matchups: Round 2's under their own headings.
   assert.match(html, /data-tm-group="R2-1"[\s\S]*?Round 2 · Bracket 1/);
 });
@@ -114,8 +114,9 @@ test('Standings keep Round 1 and Round 2 apart: two sections, Round 2\'s tables 
 test('a Round 2 bracket\'s team that is in its semifinal slot reads Advances there', () => {
   const html = teamStandingsHTML(modelOf([...ROUND1(), ...ROUND2(), ...SEMIS(true)]), {});
   const round2 = html.slice(html.indexOf('>Round 2<'), html.indexOf('>Playoffs<'));
-  assert.match(round2, /Team A1(?:<[^>]+>[^<]*)*?<br><span class="adv-pill">Advances<\/span>/);
-  assert.equal((round2.match(/adv-pill/g) || []).length, 1);
+  assert.match(round2, /<tr class="gt-row--adv">\s*<td class="rk">\d*<\/td>\s*<td class="tm">(?:<[^>]+>)*Team A1<\/span>(?:<[^>]+>[^<]*)*?<span class="gt-flag">Advances<\/span><\/td>/);
+  assert.equal((round2.match(/gt-row--adv/g) || []).length, 1);
+  assert.equal((round2.match(/<span class="gt-legend-item gt-legend-item--adv">Advances<\/span>/g) || []).length, 1, 'its key, under its table');
 });
 
 test('a Round 2 matchup card and Live Matches row name Round 2 and the bracket', () => {

@@ -69,6 +69,8 @@ test('the standings wall, Round 1: every bracket\'s table with Matchups, Matches
   assert.match(html, /<colgroup><col class="c-rk"><col class="c-tm"><col class="c-wl"><col class="c-wl"><col class="c-pt"><col class="c-pt"><col class="c-ms"><\/colgroup>/);
   assert.match(html, /<div class="hw-grid hw-grid-4 hw-grid-auto">/, 'the number to a row is fitted to the screen');
   assert.match(html, /<p class="hw-key">Matchups and Matches won–lost · PF points for · PA points against · PD point differential \(PF − PA\)<\/p>/);
+  // The key sits at the top, under the head's title, above the tables.
+  assert.match(html, /^<div class="hw-standings hw-round1"><p class="hw-key">[^<]*<\/p><div class="hw-grid/);
 });
 
 test('the standings wall, Round 2: a seat\'s team with "Winner of A" under it', () => {
@@ -93,6 +95,14 @@ test('Day 2\'s standings wall: two halves, each in its division\'s colour; Prime
   assert.match(html, /<section class="hw-half" style="--div:#8E3B46"><h2 class="hw-half-title"><span>Prime<\/span>Eliminations<\/h2>/);
   assert.match(html, /<th class="wl">Match pts<\/th><th class="pt">PF<\/th><th class="pt">PA<\/th><th class="ms">PD<\/th><th class="pl">Played<\/th>/);
   assert.match(html, /<p class="hw-key">Match pts: 3 for a 2–0 win/);
+  // Each half's key sits under its title, above its tables.
+  assert.equal((html.match(/<\/h2><p class="hw-key">[^<]*<\/p><div class="hw-grid/g) || []).length, 2);
+});
+
+test('the standings wall, Round 2: the key under the title, above the tables', () => {
+  const m = day1({ r1: true });
+  const { html } = wallStandingsHTML(m, wallStandingsPlan(m));
+  assert.match(html, /^<div class="hw-standings hw-round2"><p class="hw-key">[^<]*<\/p><div class="hw-grid/);
 });
 
 test('a day of neither shape has no standings wall; the head names the event and the view', () => {

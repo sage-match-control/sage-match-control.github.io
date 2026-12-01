@@ -213,15 +213,15 @@ test('teamScoring "games": the bracket table shows W, L, PF, PA and the quotient
   const m = gamesModel('games');
   const html = groupTableHTML(m, '1', m.standings);
   assert.match(html, /<th class="num">W<\/th><th class="num">L<\/th><th class="num">PF<\/th><th class="num">PA<\/th><th class="num">Quotient<\/th>/);
-  const names = [...html.matchAll(/<td class="tm">([A-Za-z]+)/g)].map(x => x[1]);
+  const names = [...html.matchAll(/<td class="tm">(?:<[^>]+>)*([A-Za-z]+)/g)].map(x => x[1]);
   assert.deepEqual(names, ['Alpha', 'Beta', 'Gamma']);
-  assert.match(html, /<td class="rk">1<\/td>\s*<td class="tm">Alpha[\s\S]*?<td class="num">3<\/td>\s*<td class="num">1<\/td>\s*<td class="num">35<\/td>\s*<td class="num">38<\/td>\s*<td class="q">0\.9211<\/td>/);
-  assert.match(html, /<td class="tm">Gamma[\s\S]*?<td class="num">0<\/td>\s*<td class="num">0<\/td>\s*<td class="q">—<\/td>/, 'no games yet: no quotient');
+  assert.match(html, /<td class="rk">1<\/td>\s*<td class="tm">(?:<[^>]+>)*Alpha[\s\S]*?<td class="num">3<\/td>\s*<td class="num">1<\/td>\s*<td class="num">35<\/td>\s*<td class="num">38<\/td>\s*<td class="q">0\.9211<\/td>/);
+  assert.match(html, /<td class="tm">(?:<[^>]+>)*Gamma[\s\S]*?<td class="num">0<\/td>\s*<td class="num">0<\/td>\s*<td class="q">—<\/td>/, 'no games yet: no quotient');
   // Before any game, no rank numbers and the sheet's order.
   const fresh = buildDayModel(m.event, m.day, { isLive: true, facilities: [{ name: 'Main', matchesCsv: GAMES_HEADER, standingsCsv: 'teamCode,teamName,bracket\nG,Gamma,1\nA,Alpha,1' }] }, { now: 0, alwaysLive: true });
   const freshHtml = groupTableHTML(fresh, '1', fresh.standings);
   assert.doesNotMatch(freshHtml, /<td class="rk">1<\/td>/);
-  assert.deepEqual([...freshHtml.matchAll(/<td class="tm">([A-Za-z]+)/g)].map(x => x[1]), ['Gamma', 'Alpha']);
+  assert.deepEqual([...freshHtml.matchAll(/<td class="tm">(?:<[^>]+>)*([A-Za-z]+)/g)].map(x => x[1]), ['Gamma', 'Alpha']);
 });
 
 test('teamScoring "games": a tie no tiebreaker settles shares its rank and reads Tied', () => {
@@ -241,11 +241,13 @@ test('teamScoring "games": a tie no tiebreaker settles shares its rank and reads
   const m = day(cycle.join('\n'));
   const html = groupTableHTML(m, '1', m.standings);
   assert.deepEqual(ranks(html), ['1', '1', '1']);
-  assert.equal((html.match(/<span class="tie-pill" title="Level on every tiebreaker: a playoff decides it">Tied · playoff<\/span>/g) || []).length, 3);
+  assert.equal((html.match(/<tr class="gt-row--tied">/g) || []).length, 3);
+  assert.equal((html.match(/<span class="gt-flag">Tied · a playoff decides it<\/span>/g) || []).length, 3);
+  assert.match(html, /<p class="gt-legend"><span class="gt-legend-item gt-legend-item--tied">Tied · a playoff decides it<\/span><\/p>/);
   // Before the last game the same standings carry no flag, and the ranks run on.
   const mid = day([...cycle.slice(0, 3), '3,A v C,,1:40 PM,Court 1,C_1,c1,c2,,A_1,a1,a2,'].join('\n'));
   const midHtml = groupTableHTML(mid, '1', mid.standings);
-  assert.doesNotMatch(midHtml, /tie-pill/);
+  assert.doesNotMatch(midHtml, /gt-row--tied|gt-legend/);
   assert.deepEqual(ranks(midHtml), ['1', '2', '3']);
 });
 
@@ -261,19 +263,21 @@ test('headToHeadQuotient false: two teams at 1-1 share a rank and read Tied · p
     { now: 0, alwaysLive: true },
   );
   const ranks = html => [...html.matchAll(/<td class="rk">([0-9]+)<[/]td>/g)].map(x => x[1]);
-  const names = html => [...html.matchAll(/<td class="tm">([A-Za-z]+)/g)].map(x => x[1]);
+  const names = html => [...html.matchAll(/<td class="tm">(?:<[^>]+>)*([A-Za-z]+)/g)].map(x => x[1]);
   const off = day(false);
   const html = groupTableHTML(off, '1', off.standings);
   assert.deepEqual(ranks(html), ['1', '1']);
   assert.deepEqual(names(html), ['Beta', 'Alpha'], "the sheet's order");
-  assert.equal((html.match(/<span class="tie-pill"[^>]*>Tied · playoff game<[/]span>/g) || []).length, 2);
+  assert.equal((html.match(/<tr class="gt-row--tied">/g) || []).length, 2);
+  assert.equal((html.match(/<span class="gt-flag">Tied · a playoff game decides it<\/span>/g) || []).length, 2);
+  assert.match(html, /<p class="gt-legend"><span class="gt-legend-item gt-legend-item--tied">Tied · a playoff game decides it<\/span><\/p>/);
   // Any other event: the head-to-head quotient (Alpha 20-13) decides, with no pill.
   for(const flag of [true, undefined]){
     const on = day(flag);
     const onHtml = groupTableHTML(on, '1', on.standings);
     assert.deepEqual(names(onHtml), ['Alpha', 'Beta']);
     assert.deepEqual(ranks(onHtml), ['1', '2']);
-    assert.doesNotMatch(onHtml, /tie-pill/);
+    assert.doesNotMatch(onHtml, /gt-row--tied|gt-legend/);
   }
 });
 
@@ -290,15 +294,15 @@ test('a group-stage tiebreaker: W, L and the quotient stay, the Tied pill waits 
     { now: 0, alwaysLive: true },
   );
   const table = m => groupTableHTML(m, '1', m.standings);
-  const names = html => [...html.matchAll(/<td class="tm">([A-Za-z]+)/g)].map(x => x[1]);
+  const names = html => [...html.matchAll(/<td class="tm">(?:<[^>]+>)*([A-Za-z]+)/g)].map(x => x[1]);
   // Blank: still Tied, in the sheet's order.
   const blank = table(day('3,A v B,,6:20 PM,Court 1,A_TB,a1,a2,,B_TB,b1,b2,'));
-  assert.equal((blank.match(/tie-pill"/g) || []).length, 2);
+  assert.equal((blank.match(/<tr class="gt-row--tied">/g) || []).length, 2);
   assert.deepEqual(names(blank), ['Beta', 'Alpha']);
   // Listed the other way round, Alpha winning 5-3: settled, the same W, L, PF, PA and quotient as without it.
   const m = day('3,A v B,,6:20 PM,Court 1,B_TB,b1,b2,3,A_TB,a1,a2,5');
   const html = table(m);
-  assert.doesNotMatch(html, /tie-pill/);
+  assert.doesNotMatch(html, /gt-row--tied|gt-legend/);
   assert.deepEqual(names(html), ['Alpha', 'Beta']);
   assert.match(html, /Alpha[\s\S]*?<td class="num">1<\/td>\s*<td class="num">1<\/td>\s*<td class="num">20<\/td>\s*<td class="num">13<\/td>/);
   // The card: Alpha 2-1 and the Winner, and the row's 5-3 on Alpha's side, under the TB label.
@@ -516,7 +520,9 @@ test('a two-team tie reads Tied · playoff game, with no point target', () => {
     { now: 0, alwaysLive: true },
   );
   const html = groupTableHTML(m, '1', m.standings);
-  assert.equal((html.match(/<span class="tie-pill" title="Level on every tiebreaker: a playoff game decides it">Tied · playoff game<\/span>/g) || []).length, 2);
+  assert.equal((html.match(/<tr class="gt-row--tied">/g) || []).length, 2);
+  assert.equal((html.match(/<span class="gt-flag">Tied · a playoff game decides it<\/span>/g) || []).length, 2);
+  assert.match(html, /<p class="gt-legend"><span class="gt-legend-item gt-legend-item--tied">Tied · a playoff game decides it<\/span><\/p>/);
   assert.doesNotMatch(html, /to 5/);
 });
 

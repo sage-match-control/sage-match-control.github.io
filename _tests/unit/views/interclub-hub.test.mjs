@@ -94,7 +94,7 @@ test('with openRows a team\'s row opens it, a Round 2 seat its typed team; markT
   const plain = groupTableHTML(m, 'A', m.standings.filter(s => s.bracket === 'A'));
   assert.doesNotMatch(plain, /rr-open|ts-marked/);
   const open = groupTableHTML(m, 'A', m.standings.filter(s => s.bracket === 'A'), { openRows: true, markTeam: 'A1' });
-  assert.match(open, /<tr class="rr-open ts-marked" data-team="A1" tabindex="0">/);
+  assert.match(open, /<tr class="rr-open ts-marked gt-row--adv" data-team="A1" tabindex="0">/);
   assert.match(open, /<tr class="rr-open" data-team="A2" tabindex="0">/);
   assert.match(open, /<span class="rr-open-mark" aria-hidden="true">›<\/span>/);
   const r2 = teamStandingsTabsHTML(m, { tab: 'round2', choice: 'all' }, {}, { openRows: true });
@@ -236,7 +236,7 @@ test('createTeams: the tabs, the dropdown and the rows work, the choice is remem
   fire(resultsEl, 'click', { target: target('[data-standings-tab]', { standingsTab: 'round1', standingsChoice: 'A', standingsMark: 'A1' }) });
   assert.equal(openedStandings, 1);
   assert.match(standingsEl.innerHTML, /<option value="A" selected>/);
-  assert.match(standingsEl.innerHTML, /<tr class="rr-open ts-marked" data-team="A1"/);
+  assert.match(standingsEl.innerHTML, /<tr class="rr-open ts-marked gt-row--adv" data-team="A1"/);
   delete globalThis.localStorage;
 });
 

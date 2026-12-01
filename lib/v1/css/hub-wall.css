@@ -115,7 +115,8 @@ body.hub-wall > :not(#hubWall){ display:none !important; }
 .hw-table tr.lead td{ background:color-mix(in srgb, var(--wall-leader, #C3D62E) 45%, var(--white)); }
 .hw-table tr.lead td.rk{ color:var(--ink); font-weight:800; }
 .hw-tied{ display:inline-block; margin-left:.4em; padding:0 .4em; border-radius:.3em; font-size:.75em; font-weight:700; background:var(--paper-dim); color:var(--ink); }
-.hw-key{ margin:.5em 0 0; font-size:.75em; color:var(--ink-soft); text-align:center; }
+/* At the top, under the title (the head's, or a half's), lined up with it on the left. */
+.hw-key{ margin:0 0 .6em; font-size:.75em; color:var(--ink-soft); text-align:left; }
 
 /* Day 2: a half per division, each with its own colour along its top. */
 .hw-halves{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1.4em; }

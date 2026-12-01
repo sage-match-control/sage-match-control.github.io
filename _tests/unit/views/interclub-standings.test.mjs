@@ -29,7 +29,7 @@ test('inter-club: the public table is # · Team · MU · M · PF · PA · PD, ra
   const html = groupTableHTML(m, 'A', m.standings);
   assert.match(html, /<th class="rk">#<\/th><th>Team<\/th><th class="num" title="Matchups won–lost">MU<\/th><th class="num" title="Matches won–lost">M<\/th><th class="num">PF<\/th><th class="num">PA<\/th><th class="num" title="Point differential \(PF − PA\)">PD<\/th><\/tr>/);
   assert.deepEqual(names(html), ['Aces', 'Cats', 'Bolts']);
-  assert.match(html, /<td class="rk">1<\/td>\s*<td class="tm">Aces[\s\S]*?<td class="num">2–0<\/td>\s*<td class="num">5–1<\/td>\s*<td class="num">55<\/td>\s*<td class="num">29<\/td>\s*<td class="q">\+26<\/td>/);
+  assert.match(html, /<td class="rk">1<\/td>\s*<td class="tm">(?:<[^>]+>)*Aces[\s\S]*?<td class="num">2–0<\/td>\s*<td class="num">5–1<\/td>\s*<td class="num">55<\/td>\s*<td class="num">29<\/td>\s*<td class="q">\+26<\/td>/);
   assert.doesNotMatch(html, />Q<\/th>|Quotient/, 'the public table shows the event\'s measure only');
 });
 
@@ -69,7 +69,9 @@ test('inter-club: three level on everything share a rank and read Tied once the 
   const circle = [...mu('A1', 'A2', [[5, 0], [5, 0], [0, 10]]), ...mu('A2', 'A3', [[5, 0], [5, 0], [0, 10]]), ...mu('A3', 'A1', [[5, 0], [5, 0], [0, 10]])];
   const html = groupTableHTML(modelOf(circle), 'A', modelOf(circle).standings);
   assert.equal((html.match(/<td class="rk">1<\/td>/g) || []).length, 3);
-  assert.equal((html.match(/class="tie-pill"[^>]*>Tied</g) || []).length, 3);
+  assert.equal((html.match(/<tr class="gt-row--tied">/g) || []).length, 3);
+  assert.equal((html.match(/<span class="gt-flag">Tied · the organiser&#39;s tiebreaker match decides it<\/span>/g) || []).length, 3);
+  assert.equal((html.match(/<p class="gt-legend"><span class="gt-legend-item gt-legend-item--tied">Tied · the organiser&#39;s tiebreaker match decides it<\/span><\/p>/g) || []).length, 1);
 });
 
 test('inter-club: the standings carry a one-line key for the short labels, once', () => {
