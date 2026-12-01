@@ -234,6 +234,23 @@ body{
 
 .bezel-art-on .cf-label{ color:var(--ink-soft); }
 
+/* ---------- THE ORGANISER ----------
+   An optional `.bezel-org` after the court filter: the organiser's logo and label ("Organized by:"), at the right end
+   of the first row, inside its height, as the Hub's bar and walls show it (css/hub-bar.css .hub-bar-org,
+   css/hub-wall.css .hw-org). The markup carries `hidden`, so only these rules show it, and only on the crowd wall
+   (?wall=1, which hides the day picker and the PDF button) from 1280px up (a TV at up to 150% scaling): there the first
+   row has room for it. On the board itself, or a narrower screen, its first row is full and the logo would add one. */
+@media screen and (min-width: 1280px) {
+  .board-wall .bezel-org{
+    display:flex; align-items:center; gap:8px; flex:none;
+    margin-left:auto; padding-left:18px; border-left:1px solid rgba(255,255,255,.22);
+    font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--white);
+  }
+  .bezel-org img{ display:block; flex:none; width:34px; height:34px; object-fit:contain; }
+  .bezel-art-on .bezel-org{ color:var(--ink-soft); border-left-color:color-mix(in srgb, var(--ink) 22%, transparent); }
+}
+
 .bezel-art-on .cf-btn,
 .bezel-art-on .bezel-export,
 .bezel-art-on .bezel-toggle{ border-color:color-mix(in srgb, var(--ink) 30%, transparent); color:var(--ink); }

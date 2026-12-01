@@ -131,6 +131,12 @@ test('the head as the Hub bar: the SAGE logo, then the title graphic in place of
   // A logo without a graphic: the dark strip, the logo before the event's name.
   assert.match(wallHeadHTML(m, 'Live matches', '', { logo: '/assets/logo-landscape-white.png' }),
     /^<header class="hw-head"><img class="hw-logo" src="\/assets\/logo-landscape-white.png"[^>]*><span class="hw-event">Plain<\/span>/);
+  // The organiser: its label and logo before the note, hidden until css/hub-wall.css shows it; none without a logo.
+  const organiser = { src: 'assets/daily-rally.webp', label: 'Organized by:', alt: 'Daily Rally' };
+  assert.match(wallHeadHTML(m, 'Standings', 'Dec 5', { art: 'assets/title.webp', stage: 'Round 1', organiser }),
+    /<span class="hw-stage">Round 1<\/span><span class="hw-org" hidden><span class="hw-org-label">Organized by:<\/span><img class="hw-org-logo" src="assets\/daily-rally.webp" alt="Daily Rally" height="56"><\/span><span class="hw-note">Dec 5<\/span><\/header>$/);
+  assert.doesNotMatch(wallHeadHTML(m, 'Live matches', 'Dec 5', { organiser: { src: '' } }), /hw-org/);
+  assert.doesNotMatch(head, /hw-org/, 'no organiser unless given');
 });
 
 // Phase 12 (§7.14): each team's logo where its mark sits, from events.json's display.teamLogos.

@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const { HUB_BAR_HEIGHT, TITLE_MIN_PX, titleFit, shortDay, artMetaHTML, dayPillLabel, FOLDED_KEY, cleanText, readBarItems, barRowHTML, menuHTML, buttonLabel, barShows, barFolds, tabScrollTop } =
+const { HUB_BAR_HEIGHT, TITLE_MIN_PX, titleFit, shortDay, artMetaHTML, organiserHTML, readOrganiser, dayPillLabel, FOLDED_KEY, cleanText, readBarItems, barRowHTML, menuHTML, buttonLabel, barShows, barFolds, tabScrollTop } =
   await import('../../../lib/v1/views/hub-bar.js');
 
 // ---- fake elements -------------------------------------------------------------------------------------------------
@@ -286,4 +286,28 @@ test('artMetaHTML: beside a title graphic, a line per part of the small line, th
   assert.equal(artMetaHTML('  One  line  '), '<span>One line</span>');
   assert.equal(artMetaHTML(''), '');
   assert.equal(artMetaHTML('A & B · <C>'), '<span>A &amp; B</span><i aria-hidden="true"> · </i><span>&lt;C&gt;</span>');
+});
+
+test('organiserHTML: the organiser\'s label and logo, hidden until css/hub-bar.css shows it; nothing without a logo', () => {
+  const org = { src: 'assets/daily-rally.webp', label: ' Organized  by: ', alt: 'Daily Rally & Co' };
+  assert.equal(organiserHTML(org),
+    '<span class="hub-bar-org" hidden><span class="hub-bar-org-label">Organized by:</span>'
+    + '<img class="hub-bar-org-logo" src="assets/daily-rally.webp" alt="Daily Rally &amp; Co" width="40" height="40"></span>');
+  assert.doesNotMatch(organiserHTML({ src: 'a.png' }), /hub-bar-org-label/, 'no label, just the logo');
+  assert.equal(organiserHTML(null), '');
+  assert.equal(organiserHTML({ src: '', label: 'Organized by:' }), '');
+  // First in the small line, before the date and the venue, which are then wrapped together.
+  assert.equal(artMetaHTML('Dec 5 · Venue', org),
+    organiserHTML(org) + '<span class="hub-bar-art-place"><span>Dec 5</span><i aria-hidden="true"> · </i><span>Venue</span></span>');
+});
+
+test('readOrganiser: the banner\'s image marked data-organiser, its value the label; null without one', () => {
+  const img = attrs => ({ getAttribute: name => (name in attrs ? attrs[name] : null) });
+  const root = el => ({ querySelector: sel => (sel === 'img[data-organiser]' ? el : null) });
+  assert.deepEqual(readOrganiser(root(img({ src: 'assets/dr.webp', 'data-organiser': 'Organized by:', alt: 'Daily Rally' }))),
+    { src: 'assets/dr.webp', label: 'Organized by:', alt: 'Daily Rally' });
+  assert.deepEqual(readOrganiser(root(img({ src: 'a.png', 'data-organiser': '' }))), { src: 'a.png', label: '', alt: '' });
+  assert.equal(readOrganiser(root(null)), null);
+  assert.equal(readOrganiser(root(img({ 'data-organiser': 'Organized by:' }))), null, 'no src, no organiser');
+  assert.equal(readOrganiser(null), null);
 });

@@ -472,6 +472,18 @@ body.hub-bar-folded header.hero{ display:none; }
 
 .hub-bar-art-on .hub-bar-art-meta i{ display:none; }
 
+/* The organiser's logo and label ("Organized by:"; views/hub-bar.js organiserHTML), from the banner's image marked
+   data-organiser. A phone: right-aligned above the date and venue, inside the strip's height. The markup carries
+   `hidden`, so only these rules show it. */
+.hub-bar-art-on .hub-bar-art-meta .hub-bar-org{
+  display:flex; justify-content:flex-end; align-items:center; gap:6px;
+  margin:0 0 5px;
+  font-weight:600; font-size:10px; line-height:1; letter-spacing:.12em;
+  color:var(--ink-soft);
+}
+
+.hub-bar-art-on .hub-bar-org-logo{ display:block; flex:none; width:30px; height:30px; object-fit:contain; }
+
 @media (min-width:900px) {
   .hub-bar.hub-bar-art-on{
     height:75px;
@@ -488,6 +500,26 @@ body.hub-bar-folded header.hero{ display:none; }
   .hub-bar-art-on .hub-bar-art-meta{ flex:1 1 auto; min-width:110px; text-align:left; font-size:13px; white-space:nowrap; overflow:hidden; }
 
   .hub-bar-art-on .hub-bar-art-meta span{ overflow:hidden; text-overflow:ellipsis; }
+
+  /* A computer: the organiser after the date and venue, behind a thin rule, the logo 40px in the 75px strip. The small
+     line asks the bar for no more room than the date and venue need (a zero basis, at least their width), so the bar
+     never wraps for the logo; where the logo does not fit beside them it wraps onto a second line, cut off unseen. */
+  .hub-bar-art-on .hub-bar-art-meta.hub-bar-art-meta-org{
+    display:flex; flex-wrap:wrap; align-items:center; align-content:flex-start; column-gap:18px;
+    flex:1 1 0; min-width:min-content; height:40px;
+  }
+
+  .hub-bar-art-on .hub-bar-art-meta .hub-bar-art-place{
+    order:1; display:flex; flex-direction:column; justify-content:center; height:40px;
+  }
+
+  .hub-bar-art-on .hub-bar-art-meta .hub-bar-org{
+    order:2; height:40px;
+    margin:0; padding-left:18px; gap:8px; font-size:11px;
+    border-left:1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  }
+
+  .hub-bar-art-on .hub-bar-org-logo{ width:40px; height:40px; }
 
   .hub-bar-art-on .hub-bar-sync{ color:var(--ink-soft); }
 

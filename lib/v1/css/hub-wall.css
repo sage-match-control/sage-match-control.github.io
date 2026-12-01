@@ -31,6 +31,17 @@ body.hub-wall > :not(#hubWall){ display:none !important; }
 .hw-head-art .hw-logo{ border-right-color:color-mix(in srgb, var(--ink) 22%, transparent); }
 .hw-head-art .hw-art{ display:block; flex:none; width:auto; height:4em; }
 .hw-head-art .hw-note{ color:var(--ink-soft); opacity:1; }
+/* The organiser's logo and label ("Organized by:"; views/hub-wall.js wallHeadHTML), on the right before the note,
+   behind a thin rule, inside the head's height. The markup carries `hidden`, so only these rules show it. */
+.hw-org{
+  display:flex; align-items:center; align-self:center; gap:.6em; flex:none;
+  margin-left:auto; padding-right:1.2em; border-right:1px solid color-mix(in srgb, var(--white) 22%, transparent);
+  font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:.8em; letter-spacing:.12em; text-transform:uppercase;
+  opacity:.85;
+}
+.hw-org + .hw-note{ margin-left:0; }
+.hw-org-logo{ display:block; flex:none; width:auto; height:4em; }
+.hw-head-art .hw-org{ color:var(--ink-soft); opacity:1; border-right-color:color-mix(in srgb, var(--ink) 22%, transparent); }
 .hw-body{ flex:1; min-height:0; padding:.7em 1.2em; box-sizing:border-box; }
 .hw-empty{ padding:3em; text-align:center; font-size:1.4em; color:var(--ink-soft); }
 
