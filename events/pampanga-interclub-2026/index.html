@@ -173,8 +173,7 @@ header.hero{ box-shadow:0 24px 60px -28px color-mix(in srgb, var(--navy-deep) 45
 /* The title is the pubmat's title graphic (assets/title.webp): the paddle, the ball and the stacked title on the
    pubmat's cream, as a panel on the charcoal hero. Its words stay in the <h1> for screen readers, hidden from view.
    The bar (views/hub-bar.js) shows the same graphic, on a strip of the page's paper, in place of the badge and the
-   title. Where the QR panel shows (hub.css, 900px up, fixed at
-   the top right, about 240px wide), the graphic keeps inside the space either side of it. */
+   title. */
 h1.title.title-art{ margin:6px auto 14px; max-width:min(720px, 100%); }
 h1.title.title-art img{
   display:block; width:100%; height:auto;
@@ -185,9 +184,10 @@ h1.title.title-art img{
   position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
   clip:rect(0 0 0 0); white-space:nowrap; border:0;
 }
-@media (min-width:900px){
-  h1.title.title-art{ max-width:min(720px, calc(100vw - 540px)); }
-}
+
+/* No QR panel on this event's Hub (hub.css shows it from 900px up). The markup stays below: the hub board's render
+   (_templates/hub-pubmat/render.mjs) reads its QR image and short link from it. */
+.qr-panel{ display:none !important; }
 
 /* Standings on a desktop screen: lib/v1 breaks the board out to the full window width, which suits categories
    side by side but leaves bracket tables running edge to edge. Keep it in the page's own column, with margins
