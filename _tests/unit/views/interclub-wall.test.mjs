@@ -44,7 +44,7 @@ test('the live wall: a face-off card per court, the players the most prominent t
   const html = wallLiveHTML(day1({ live: true }));
   assert.equal((html.match(/class="hw-court /g) || []).length, 18, 'courts 1 to 18');
   assert.equal((html.match(/<div class="hw-col">/g) || []).length, 2);
-  assert.match(html, /<div class="hw-court is-live">\s*<div class="hw-court-no"><small>Court<\/small>2<\/div>\s*<div class="hw-meta"><span class="hw-pair">MD<\/span><span class="hw-stage">Bracket A<\/span><\/div>/);
+  assert.match(html, /<div class="hw-court is-live">\s*<div class="hw-court-no"><small>Court<\/small>2<\/div>\s*<div class="hw-meta"><span class="hw-num" title="Match 2">#2<\/span><span class="hw-pair">MD<\/span><span class="hw-stage">Bracket A<\/span><\/div>/);
   assert.match(html, /<span class="hw-name">Team A1<\/span>\s*<span class="hw-players">Ann A1<i>&amp;<\/i>Bea A1<\/span>/);
   assert.match(html, /<span class="hw-vs">vs<\/span>/);
   assert.match(html, /<div class="hw-mu"><small>Matchup<\/small><b>1–0<\/b><\/div>/);

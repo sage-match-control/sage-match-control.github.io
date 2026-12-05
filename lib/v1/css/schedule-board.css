@@ -358,10 +358,16 @@ body{
 
 .cell-top{ display:flex; align-items:center; gap:6px; margin-bottom:2px; }
 
+/* The match number: a tab in the cell's top-left corner, white on ink in Archivo Black, as on Match Finder's
+   tickets (css/ticket.css .ticket-num), against the category's coloured edge. Its margins take back the cell's
+   padding, so the tab sits flush in the corner. */
 .cell-num{
-  font-family:'Barlow Condensed',sans-serif;
-  font-weight:700; font-size:11px; letter-spacing:.06em;
-  color:var(--ink-soft);
+  align-self:flex-start; flex:none;
+  margin:-4px 1px 0 -9px; padding:4px 7px 5px 6px; border-radius:0 0 7px 0;
+  font-family:'Archivo Black',sans-serif;
+  font-weight:400; font-size:12px; line-height:1; letter-spacing:.01em;
+  color:var(--white); background:var(--ink);
+  font-variant-numeric:tabular-nums;
 }
 
 .cell-cat{
@@ -688,6 +694,9 @@ body{
   .print-grid .time-cell .tc-time{ font-size:8pt; }
 
   .print-grid .cell-num, .print-grid .cell-cat, .print-grid .cell-stage{ font-size:5.5pt; }
+  /* On paper the number is a small ink chip in the chips' line, not a corner tab, so a card keeps the height
+     PRINT_CARD_PX measured. */
+  .print-grid .cell-num{ align-self:center; margin:0; padding:0 2pt; border-radius:2pt; line-height:1.3; }
 
   /* 6.5pt, not 7pt: at 7pt a 4-court sheet (~244px columns) clipped a handful
      of names, and on paper there is no hover to recover them. 6.5pt clears
@@ -803,6 +812,8 @@ body{
   .grid-wrap.halves .sched-grid > .corner, .grid-wrap.halves .sched-grid > .col-head{ height:auto; }
   .half-cell{ min-height:0; padding:3px 7px; justify-content:center; gap:2px; }
   .half-cell .hc-top{ display:flex; align-items:center; gap:5px; }
+  /* A half's cell centres its lines in a fixed-height row, so its number is an ink chip in the top line, not a corner tab. */
+  .half-cell .cell-num{ align-self:center; margin:0; padding:2px 5px; border-radius:4px; font-size:11px; }
   .half-cell .hc-codes{ display:flex; align-items:baseline; gap:6px; min-width:0; }
   .half-cell .hc-code{
     font-family:'Archivo Black',sans-serif; font-size:13px; color:var(--ink);
@@ -862,6 +873,13 @@ body{
   .board-wall .cell-top{ gap:calc(var(--fs) * .35); flex-wrap:wrap; row-gap:calc(var(--fs) * .2); }
   .board-wall .cell-num, .board-wall .cell-cat, .board-wall .cell-stage, .board-wall .cell-pair,
   .board-wall .cell-div, .board-wall .cell-live, .board-wall .cell-final{ font-size:calc(var(--fs) * .62); }
+  /* The number's corner tab, in the wall's type: larger than the chips beside it, its margins the wall cell's padding. */
+  .board-wall .cell-num{
+    font-size:calc(var(--fs) * .8);
+    margin:calc(var(--fs) * -.35) calc(var(--fs) * .05) 0 calc(var(--fs) * -.55);
+    padding:calc(var(--fs) * .3) calc(var(--fs) * .4) calc(var(--fs) * .35) calc(var(--fs) * .35);
+    border-radius:0 0 calc(var(--fs) * .4) 0;
+  }
   .board-wall .cell .fo-team{ font-size:calc(var(--fs) * .85); }
   .board-wall .cell .fo-name, .board-wall .cell.team .fo-name{ font-size:var(--fs); }
   .board-wall .cell.team .fo-team + .fo-name.unknown{ font-size:calc(var(--fs) * .8); min-height:calc(2 * var(--fs) * 1.3); }

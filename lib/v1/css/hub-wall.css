@@ -76,6 +76,12 @@ body.hub-wall > :not(#hubWall){ display:none !important; }
   grid-column:2; display:flex; flex-wrap:wrap; align-items:center; gap:.5em;
   font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.8em; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);
 }
+/* The match number, first on the line and the largest there: white on ink in Match Finder's tab type, so it reads
+   from across the room. */
+.hw-num{
+  font-family:'Archivo Black',sans-serif; font-weight:400; font-size:1.3em; letter-spacing:.01em; line-height:1.1;
+  color:var(--white); background:var(--ink); padding:.05em .4em .1em; border-radius:.25em; font-variant-numeric:tabular-nums;
+}
 .hw-pair{ background:var(--navy); color:var(--white); padding:0 .5em; border-radius:.3em; }
 .hw-div{ background:var(--div); color:var(--white); padding:0 .5em; border-radius:.3em; }
 .hw-final{ background:var(--wall-final, #6B7A2A); color:var(--white); padding:0 .5em; border-radius:.3em; }
