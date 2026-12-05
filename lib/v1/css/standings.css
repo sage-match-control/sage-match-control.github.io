@@ -379,6 +379,10 @@ tr.rr-open:focus-visible{ outline:2px solid var(--green-dark); outline-offset:-2
 
 .rr-open-mark{ color:var(--muted); font-weight:700; margin-left:4px; }
 
+/* The pair Match Finder's card opened Standings on (views/standings.js markTeam, createStandings's showPair): a navy
+   ring inside the row, which keeps its win / loss tint. */
+tr.rr-marked{ outline:3px solid var(--navy); outline-offset:-3px; }
+
 .matchup{
   display:flex;
   flex-direction:column;

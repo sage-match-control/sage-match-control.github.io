@@ -259,6 +259,14 @@ button#searchBtn:active{transform:scale(.97);}
 
 .ps-status--out{color:var(--ink-soft);}
 
+/* The standing block as a link into Standings (views/pair-summary.js links): the team card's look (css/teams.css .ts-standing). */
+.pair-summary button.ps-standing{
+  display:block; width:100%; text-align:left; font:inherit; color:inherit;
+  background:none; border:0; padding:0; margin:0; cursor:pointer;
+}
+.pair-summary .ps-see{ display:block; margin-top:6px; font-size:12px; font-weight:700; color:var(--ink); text-decoration:underline; text-underline-offset:2px; }
+.pair-summary button.ps-standing:hover .ps-see{ color:var(--green-dark); }
+
 .ps-rank{display:flex; align-items:baseline; gap:8px; margin-bottom:10px;}
 
 .ps-rank b{font-family:'Archivo Black',sans-serif; font-weight:400; font-size:30px; line-height:1; color:var(--navy);}

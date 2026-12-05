@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildDayModel } from '../../../lib/v1/domain/model.js';
-import { stageTablesHTML, categoryCardHTML, dualMeetStandingsHTML } from '../../../lib/v1/views/standings.js';
+import { stageTablesHTML, categoryCardHTML, dualMeetStandingsHTML, createStandings } from '../../../lib/v1/views/standings.js';
 import { teamStandingsHTML } from '../../../lib/v1/views/teams.js';
 import { eventConfig, loadSnapshot, caseTime } from '../../helpers/fixtures.mjs';
 
@@ -133,6 +133,11 @@ test('a dual meet\'s standings thread openRows through the club tables', () => {
   const sharedBlocks = on.split('class="shared-stages"').slice(1).map(chunk => chunk.split('<div class="standings-col"')[0]);
   assert.ok(sharedBlocks.length > 0, 'the fixture has cross-club stages');
   sharedBlocks.forEach(block => assert.doesNotMatch(block, /rr-open/));
+  // markTeam reaches the club tables too (Match Finder's pair card, createStandings's showPair)
+  const code = /data-team="([^"]+)"/.exec(openRows(on)[0])[1];
+  const marked = rows(dualMeetStandingsHTML(m, { rrBracketLayout: 'column', openRows: true, markTeam: code })).filter(r => /\brr-marked\b/.test(r));
+  assert.equal(marked.length, 1);
+  assert.match(marked[0], new RegExp(`data-team="${code}"`));
 });
 
 test('a team event\'s Standings (views/teams.js) draw no marks', () => {
@@ -142,4 +147,39 @@ test('a team event\'s Standings (views/teams.js) draw no marks', () => {
   const html = teamStandingsHTML(m, {});
   assert.ok(html.length > 0, 'the team standings are drawn');
   assert.doesNotMatch(html, /rr-open|rr-open-mark|data-team=/);
+});
+
+// ---- the way back: Match Finder's pair card opens Standings on the pair (createStandings's showPair) ----
+
+test('markTeam marks that pair\'s round-robin row (rr-marked beside its classes) and no other', () => {
+  const html = stageTablesHTML(live().standings.filter(s => /^NOD_\d$/.test(s.teamCode)), live(), { openRows: true, markTeam: 'NOD_2' }).html;
+  const marked = rows(html).filter(r => /\brr-marked\b/.test(r));
+  assert.equal(marked.length, 1);
+  assert.match(marked[0], /data-team="NOD_2"/);
+  assert.match(categoryCardHTML('Novice Open Doubles', live().standings, live(), { openRows: true, markTeam: 'NOD_4' }), /<tr class="[^"]*\brr-marked\b[^"]*" data-team="NOD_4"/);
+  assert.doesNotMatch(stageTablesHTML(live().standings, live(), { openRows: true }).html, /rr-marked/, 'none without it');
+});
+
+test('createStandings.showPair: a phone opens the pair\'s category, a computer shows it if hidden; the row is marked', () => {
+  const fake = () => ({ innerHTML: '', value: '', addEventListener(){}, classList: { add(){}, remove(){}, toggle(){} }, querySelectorAll: () => [], querySelector: () => null });
+  const other = model({ display: DISPLAY, standings: [...STANDINGS, stand('IMD_1', 'Kai', 'Lu', 0, 0, '', '')] });
+  globalThis.document = { addEventListener(){} };
+  for(const desktop of [false, true]){
+    globalThis.window = { matchMedia: () => ({ matches: desktop }), addEventListener(){}, scrollTo(){} };
+    const bodyEl = { ...fake(), clientWidth: 1280 }, catInput = fake();
+    const barClicks = [];
+    const toggleBarEl = { ...fake(), addEventListener: (type, fn) => { if(type === 'click') barClicks.push(fn); } };
+    const standings = createStandings({ bodyEl, panelEl: fake(), toggleBarEl, catInput, catAcList: fake(), getModel: () => other, onPairSelect(){} });
+    standings.render();
+    if(desktop){
+      // the reader has hidden the category on a computer
+      barClicks.forEach(fn => fn({ target: { closest: s => s === '.cat-toggle-chip' ? { dataset: { cat: 'Novice Open Doubles' } } : null } }));
+      assert.doesNotMatch(bodyEl.innerHTML, /data-team="NOD_5"/, 'hidden');
+    }
+    standings.showPair('NOD_5');
+    assert.match(bodyEl.innerHTML, /<tr class="[^"]*\brr-marked\b[^"]*" data-team="NOD_5"/, desktop ? 'computer' : 'phone');
+    if(!desktop) assert.equal(catInput.value, 'Novice Open Doubles', 'the phone\'s category box names it');
+  }
+  globalThis.window = { matchMedia: () => ({ matches: false }) };
+  delete globalThis.document;
 });

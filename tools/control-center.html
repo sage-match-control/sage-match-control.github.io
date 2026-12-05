@@ -1967,6 +1967,11 @@ const finder = createFinder({
   delegate: teams.delegate,
   saveSearch: saveSearchState,
   clearSavedSearch,
+  // The pair card's standing block opens Standings on the pair, as on the Hub: its category shown, its row marked.
+  onOpenStandings: code => {
+    showView('standings');
+    if(standings.showPair) standings.showPair(code);
+  },
 });
 
 const viewTabs = document.querySelectorAll('.view-tab');

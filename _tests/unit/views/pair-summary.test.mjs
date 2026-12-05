@@ -173,6 +173,18 @@ test('Match Finder shows the card above the tickets, and the category tag moves 
   assert.doesNotMatch(html, /division-tag/);
 });
 
+test('with links the standing block is a button into Standings, naming the category; without, it is not', () => {
+  const m = day({ matches: RR, standings: RR_STAND });
+  const team = pair(m, 'Ann');
+  const html = pairSummaryHTML(team, m, { links: true });
+  assert.match(html, /<button type="button" class="ps-standing" data-pair-standings="NOD_1"><div class="ps-rank"><b>#1<\/b>/);
+  assert.match(html, /<span class="ps-see">See Novice Open Doubles in Standings ›<\/span><\/button>/);
+  assert.doesNotMatch(pairSummaryHTML(team, m), /ps-standing|data-pair-standings|ps-see/);
+  // Match Finder passes it on when asked
+  assert.match(pairResultsHTML('Ann Bo', m, buildPairIndex(m), team, { summaryLinks: true }).html, /data-pair-standings="NOD_1"/);
+  assert.doesNotMatch(pairResultsHTML('Ann Bo', m, buildPairIndex(m), team).html, /data-pair-standings/);
+});
+
 test('a match id in words', () => {
   assert.equal(matchIdText('SF-2'), 'Semifinal 2');
   assert.equal(matchIdText('QF-1'), 'Quarterfinal 1');
