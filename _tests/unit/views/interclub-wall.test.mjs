@@ -107,6 +107,18 @@ test('Day 2\'s standings wall: two halves, each in its division\'s colour; Prime
   assert.equal((html.match(/<\/h2><p class="hw-key">[^<]*<\/p><div class="hw-grid/g) || []).length, 2);
 });
 
+test('Day 2\'s standings wall: Select\'s tables have no Matchups column and its key names Matches alone; Prime\'s keep it', () => {
+  const m = day2();
+  const { html } = wallStandingsHTML(m, wallStandingsPlan(m));
+  const [select, prime] = html.split('<section class="hw-half"').slice(1);
+  assert.match(select, /<colgroup><col class="c-tm"><col class="c-wl"><col class="c-pt"><col class="c-pt"><col class="c-ms"><\/colgroup>/);
+  assert.match(select, /<tr><th class="tm">Team<\/th><th class="wl">Matches<\/th><th class="pt pf">PF<\/th>/);
+  assert.doesNotMatch(select, /Matchups/);
+  assert.match(select, /<p class="hw-key">Matches won–lost · PF points for · PA points against · PD point differential \(PF − PA\)<\/p>/);
+  assert.equal((select.match(/<td class="wl">/g) || []).length, 4, 'one won–lost cell for each of the four teams');
+  assert.match(prime, /<th class="wl" title="Matchups won–lost">Matchups<\/th><th class="wl">Match pts<\/th>/);
+});
+
 test('the standings wall, Round 2: the key under the title, above the tables', () => {
   const m = day1({ r1: true });
   const { html } = wallStandingsHTML(m, wallStandingsPlan(m));

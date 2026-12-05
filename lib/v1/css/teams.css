@@ -689,6 +689,7 @@ table.gt tr.ts-marked td{ background:color-mix(in srgb, var(--green) 22%, transp
 .team-summary .ps-next span strong{ font-weight:800; }
 .ps-res--upcoming, .ps-res--level{ background:var(--paper-dim); color:var(--ink); }
 .ts-stats{ grid-template-columns:repeat(5, minmax(0,1fr)); }
+.ts-stats.ts-stats--4{ grid-template-columns:repeat(4, minmax(0,1fr)); }   /* a Select team's: no Matchups */
 /* The team's pairs, as its matches name them. */
 .ts-pairs .roster-list li{ justify-content:flex-start; gap:10px; }
 .ts-pair-label{

@@ -153,12 +153,13 @@ test('the Prime table: # · Team · MU · Pts · PF · PA · PD, titled Prime, r
   assert.deepEqual([...html.matchAll(/<td class="tm">(?:<[^>]+>)*Prime (P[A-G])/g)].map(x => x[1]).slice(0, 2), ['PC', 'PA'], 'match points first');
 });
 
-test('Day 2\'s Standings: Select\'s brackets keep MU and M; the key adds match points and PD from MD and WD', () => {
+test('Day 2\'s Standings: Select\'s brackets have M and no MU; the key gives MU as Prime\'s, adds match points and PD from MD and WD', () => {
   const model = day2([...pmu('PA', 'PB', W, W), m('SA1_1', 11, 'SA2_1', 4, 'SA1 v SA2')]);
   const html = teamStandingsHTML(model, {});
   const select = html.slice(html.indexOf('Bracket A'), html.indexOf('>Prime<'));
   assert.match(select, /title="Matches won–lost">M<\/th>/);
-  assert.match(html, /class="gt-key">MU matchups won–lost · M matches won–lost · PD point differential \(PF − PA\) · Pts Prime's match points \(3, 2, 1, 0\), its PF, PA and PD counting MD and WD only/);
+  assert.doesNotMatch(select, /title="Matchups won–lost"/, 'Select ranks by matches won');
+  assert.match(html, /class="gt-key">MU Prime's matchups won–lost · M matches won–lost · PD point differential \(PF − PA\) · Pts Prime's match points \(3, 2, 1, 0\), its PF, PA and PD counting MD and WD only/);
   assert.match(html, /data-tm-group="Prime"[\s\S]*?<span>Prime<small>/, 'its matchups under "Prime", not "Bracket Prime"');
 });
 

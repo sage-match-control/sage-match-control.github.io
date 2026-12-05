@@ -202,12 +202,24 @@ test('createTeams without divisionBar (Control Center): no division, the Standin
   delete globalThis.localStorage;
 });
 
+test('Standings: a Select table has no MU column (it ranks by matches won); Prime\'s keeps it', () => {
+  const m = day2();
+  for(const hooks of [{}, { bothMeasures: true }]){
+    const select = teamStandingsTabsHTML(m, { tab: 'Select', choice: 'A' }, hooks, { divisionBar: true });
+    assert.match(select, /<th>Team<\/th><th class="num" title="Matches won–lost">M<\/th><th class="num">PF<\/th>/);
+    assert.doesNotMatch(select, /Matchups won–lost|>MU</);
+    assert.equal((select.match(/<td class="num">/g) || []).length, 2 * 3, 'M, PF and PA for each of the two teams');
+    const prime = teamStandingsTabsHTML(m, { tab: 'Prime', choice: 'eliminations' }, hooks, { divisionBar: true });
+    assert.match(prime, /<th class="num" title="Matchups won–lost">MU<\/th><th class="num" title="Match points/);
+  }
+});
+
 test('Standings: the key line names the open division\'s columns only', () => {
   const m = day2();
   const key = html => (html.match(/class="gt-key">([^<]*)</) || [])[1];
   for(const choice of ['all', 'A']){
     const select = key(teamStandingsTabsHTML(m, { tab: 'Select', choice }, {}, { divisionBar: true }));
-    assert.equal(select, 'MU matchups won–lost · M matches won–lost · PD point differential (PF − PA)', `Select, ${choice}: no Prime part`);
+    assert.equal(select, 'M matches won–lost · PD point differential (PF − PA)', `Select, ${choice}: no Prime part, and no MU (Select ranks by matches)`);
   }
   assert.equal(key(teamStandingsTabsHTML(m, { tab: 'Prime', choice: 'eliminations' }, {}, { divisionBar: true })),
     'MU matchups won–lost · Pts match points (3, 2, 1, 0) · PD point differential (PF − PA) · PF, PA and PD count MD and WD only',

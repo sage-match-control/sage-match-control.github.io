@@ -1944,6 +1944,11 @@ const teams = createTeams({
   standingsTabs: true,
   storageKey: 'sage.cc.standings',
   onTabsChanged: () => { if(typeof syncViewTabsScroll === 'function') syncViewTabsScroll(); },
+  // As on the Hub, for the inter-club event (teamRanking "inter-club"): a bracket table's row opens its team in Match
+  // Finder, with the team's summary card, and the card's standing and Progression rows open Standings, the team marked.
+  summaryCard: model => !!model && !!model.event && model.event.teamRanking === 'inter-club',
+  onTeamSelect: code => openTeamInFinder(code),
+  onOpenStandings: () => { showView('standings'); window.scrollTo({ top: 0 }); },
 });
 // Match Finder (lib/v1/views/finder.js): the pair index, the search box with its suggestions, the results.
 // Control Center's own additions go through its extension points: a search by match number, the score-entry
@@ -1996,6 +2001,23 @@ function openPairInFinder(code){
   showView('finder');
   input.value = team.label;
   finder.selection = team;
+  finder.updateClear();
+  finder.run();
+  if(!revealResults({ resultsEl, searchPanelEl, input })){
+    const barSpace = document.body.classList.contains('hub-bar-on')
+      ? (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hub-bar-h')) || 54) : 0;
+    window.scrollTo({ top: Math.max(0, searchPanelEl.getBoundingClientRect().top + window.scrollY - 16 - barSpace) });
+  }
+}
+
+// A team event's Standings row opens its team in Match Finder the same way: the search box holds the team, and the
+// results show its roster with the summary card.
+function openTeamInFinder(code){
+  const entry = teams.entryForSearchKey(`team:${code}`);
+  if(!entry) return;
+  showView('finder');
+  input.value = entry.label;
+  finder.selection = entry;
   finder.updateClear();
   finder.run();
   if(!revealResults({ resultsEl, searchPanelEl, input })){

@@ -166,6 +166,13 @@ test('the card: the division, the round and bracket, the rank, the stats with th
   assert.match(html, /Finished 1st of 2 · into Round 2/);
 });
 
+test('a Select team\'s card has no Matchups stat (Select ranks by matches won): four stats, in a row of four', () => {
+  const html = teamSummaryHTML(day2(), 'SA1');
+  assert.doesNotMatch(html, /<small>Matchups<\/small>/);
+  assert.match(html, /<div class="ps-stats ts-stats ts-stats--4"><div class="ps-stat" title="Matches won–lost"><small>Matches<\/small><b>3–0<\/b>/);
+  assert.match(teamSummaryHTML(day2(), 'PA'), /<div class="ps-stats ts-stats"><div class="ps-stat" title="Matchups won–lost"><small>Matchups<\/small>/, 'Prime keeps it');
+});
+
 test('a Prime team\'s card shows match points, and its pairs are WD and MD alone, with no decider line', () => {
   const m = day2();
   assert.match(teamSummaryHTML(m, 'PA'), /<small>Match pts<\/small><b>3<\/b>/);
@@ -238,6 +245,22 @@ test('createTeams: the tabs, the dropdown and the rows work, the choice is remem
   assert.match(standingsEl.innerHTML, /<option value="A" selected>/);
   assert.match(standingsEl.innerHTML, /<tr class="rr-open ts-marked gt-row--adv" data-team="A1"/);
   delete globalThis.localStorage;
+});
+
+test('createTeams: summaryCard as a function of the model (Control Center, one page for every event) is asked at each search', () => {
+  let m = day1();
+  const resultsEl = fakeEl(), input = fakeEl();
+  const finder = { selection: null, refresh(){}, renderIntro(){}, updateClear(){} };
+  const teams = createTeams({
+    getModel: () => m, getFinder: () => finder, input, acList: fakeEl(), resultsEl, standingsEl: fakeEl(), saveSearch(){},
+    renderStandings(){}, standingsTabs: true, storageKey: 'e.standings',
+    summaryCard: model => model.event.teamRanking === 'inter-club',
+  });
+  const search = () => { teams.delegate.rebuildIndex(); finder.selection = null; input.value = 'Team A1'; teams.delegate.run(); return resultsEl.innerHTML; };
+  assert.match(search(), /class="pair-summary team-summary"/, 'the inter-club event: the card');
+  num = 0;
+  m = modelOf(eventConfigFrom({ events: { e: { type: 'team', days: {} } } }, 'e'), DAY1_STANDINGS, mu('A1 v A2', 'A1', 'A2', WIN));
+  assert.doesNotMatch(search(), /team-summary/, 'another team event: no card');
 });
 
 // ---- a matchup card's stats line (§5.4: the event's measure in public, both in Control Center) ---------------------
