@@ -105,6 +105,49 @@ test('inter-club: three still level after point differential read Tied, once the
   assert.deepEqual(ranked(['A', 'B', 'C'], part).ties, []);
 });
 
+// ---- Select (Day 2): matches won first (owner's change, 5 Dec 2026) ---------------------------------------------
+
+const rowsIn = (division, ...list) => list.map(teamCode => ({ teamCode, teamName: teamCode, pf: 0, pa: 0, quotient: null, bracket: 'A', division }));
+const rankedIn = (division, list, matches, options) => {
+  const data = T.buildTeamData(matches, rowsIn(division, ...list), { scoring: 'games' });
+  return R.rankInterClub(rowsIn(division, ...list), data.matchups, options);
+};
+
+// A beat C and D 2-1, lost to B 0-3 (MU 2-1, M 4-5); B lost to C and D 1-2 (MU 1-2, M 5-4); C beat B 2-1 and D 3-0
+// (MU 2-1, M 6-3); D beat B 2-1 (MU 1-2, M 3-6).
+const TWO_ONE = [[11, 9], [11, 9], [0, 11]], ONE_TWO = [[9, 11], [9, 11], [11, 0]];
+const MATCHES_VS_MATCHUPS = () => [...mu('A', 'C', TWO_ONE), ...mu('A', 'D', TWO_ONE), ...mu('A', 'B', LOSE),
+  ...mu('B', 'C', ONE_TWO), ...mu('B', 'D', ONE_TWO), ...mu('C', 'D', WIN)];
+
+test('Select ranks by matches won first; Choice keeps matchups won first', () => {
+  assert.deepEqual(codes(rankedIn('Select', ['A', 'B', 'C', 'D'], MATCHES_VS_MATCHUPS())), ['C', 'B', 'A', 'D']);
+  assert.deepEqual(codes(rankedIn('Choice', ['A', 'B', 'C', 'D'], MATCHES_VS_MATCHUPS())), ['A', 'C', 'D', 'B']);
+});
+
+test('Select: two level on matches won go by their head-to-head matchup, not point differential', () => {
+  // A beat B 2-1 and C 2-1 (M 4, PD +4); B beat C 3-0 (M 4, PD +40); C M 1.
+  const matches = [...mu('A', 'B', TWO_ONE), ...mu('A', 'C', [[11, 0], [11, 0], [0, 11]]), ...mu('B', 'C', WIN)];
+  assert.deepEqual(codes(rankedIn('Select', ['C', 'B', 'A'], matches)), ['A', 'B', 'C']);
+  assert.deepEqual(rankedIn('Select', ['C', 'B', 'A'], matches).ties, []);
+});
+
+test('Select: two level that have not met yet go by point differential', () => {
+  // Mid-bracket: A and B each 3 matches won, not met; A +15, B +33.
+  const matches = [...mu('A', 'C', [[11, 5], [11, 5], [11, 8]]), ...mu('B', 'D', WIN)];
+  assert.deepEqual(codes(rankedIn('Select', ['A', 'B', 'C', 'D'], matches)).slice(0, 2), ['B', 'A']);
+});
+
+test('Select: three level on matches won go by point differential, then two left by head-to-head, else Tied', () => {
+  assert.deepEqual(codes(rankedIn('Select', ['C', 'B', 'A'], BY_POINTS())), ['A', 'B', 'C']);
+  const twoLeft = [...mu('A', 'B', [[10, 0], [10, 0], [0, 5]]), ...mu('C', 'A', [[5, 0], [5, 0], [0, 5]]),
+    ...mu('B', 'C', [[10, 0], [10, 0], [0, 10]])];
+  assert.deepEqual(codes(rankedIn('Select', ['C', 'B', 'A'], twoLeft)), ['A', 'B', 'C']);
+  const circle = [...mu('A', 'B', [[5, 0], [5, 0], [0, 10]]), ...mu('B', 'C', [[5, 0], [5, 0], [0, 10]]), ...mu('C', 'A', [[5, 0], [5, 0], [0, 10]])];
+  const out = rankedIn('Select', ['A', 'B', 'C'], circle);
+  assert.deepEqual(codes(out), ['A', 'B', 'C']);
+  assert.deepEqual(out.ties.map(t => [t.codes.slice().sort(), t.playoff]), [[['A', 'B', 'C'], 'tiebreaker']]);
+});
+
 test('inter-club records: matchups and matches won and lost, PF, PA, point differential and quotient', () => {
   const data = T.buildTeamData([...mu('A', 'B', [[11, 9], [5, 11], [11, 7]]), ...mu('A', 'C', [[11, 0], [null, null], [null, null]])], rows('A', 'B', 'C'), { scoring: 'games' });
   const recs = R.teamBracketRecords(data.matchups);
