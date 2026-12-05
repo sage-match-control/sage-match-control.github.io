@@ -2,7 +2,7 @@
 // attendance cases).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { attendanceCsvUrl, fetchPeople, markPerson } from '../../../lib/v1/views/attendance-view.js';
+import { attendanceCsvUrl, fetchPeople, markPerson, markPeople } from '../../../lib/v1/views/attendance-view.js';
 
 test('the ATTENDANCE tab is read from the facility workbook as CSV', () => {
   assert.equal(attendanceCsvUrl('abc123'), 'https://docs.google.com/spreadsheets/d/abc123/gviz/tq?tqx=out:csv&headers=1&sheet=ATTENDANCE');
@@ -74,6 +74,34 @@ test('a read that never got an answer rejects with no status', async () => {
   try {
     await assert.rejects(fetchPeople({ apiBase: 'https://api.test', token: 'T', day: 'd', facility: 'f' }),
       err => err.status === undefined);
+  } finally {
+    delete globalThis.fetch;
+  }
+});
+
+test('a whole team is one POST of the keys to the facility’s attendance marks, with the bearer token', async () => {
+  const seen = [];
+  const report = { day: 'd 1', facility: 'Main Hall', present: true, people: [], changed: ['ana cruz'], missing: [] };
+  globalThis.fetch = async (url, init) => { seen.push({ url, init }); return { ok: true, status: 200, json: async () => report }; };
+  let got;
+  try {
+    got = await markPeople({ apiBase: 'https://api.test', token: 'T', day: 'd 1', facility: 'Main Hall', keys: ['ana cruz', 'ben lim'], present: true });
+  } finally {
+    delete globalThis.fetch;
+  }
+  assert.equal(seen[0].url, 'https://api.test/v3/days/d%201/facilities/Main%20Hall/attendance-marks');
+  assert.equal(seen[0].init.method, 'POST');
+  assert.equal(seen[0].init.headers.Authorization, 'Bearer T');
+  assert.equal(seen[0].init.headers['Content-Type'], 'application/json');
+  assert.deepEqual(JSON.parse(seen[0].init.body), { keys: ['ana cruz', 'ben lim'], present: true });
+  assert.deepEqual(got, report);
+});
+
+test('a refused team check-in rejects with the server’s message and status', async () => {
+  globalThis.fetch = async () => ({ ok: false, status: 503, json: async () => ({ error: 'Google Sheets is busy — try again in a moment' }) });
+  try {
+    await assert.rejects(markPeople({ apiBase: 'https://api.test', token: 'T', day: 'd', facility: 'f', keys: ['k'], present: true }),
+      err => err.message === 'Google Sheets is busy — try again in a moment' && err.status === 503);
   } finally {
     delete globalThis.fetch;
   }

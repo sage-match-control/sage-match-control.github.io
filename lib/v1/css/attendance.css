@@ -29,6 +29,8 @@
 .att-pair{background:var(--att-white);border:1px solid var(--att-line);border-left:4px solid var(--att-line);border-radius:14px;margin-bottom:8px;overflow:hidden;}
 .att-pair.att-ready{border-left-color:var(--att-green);}
 .att-pair-head{display:flex;justify-content:space-between;align-items:center;padding:8px 14px 0;font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--att-soft);}
+.att-all{margin-left:auto;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--att-green);background:var(--att-white);color:var(--att-green-dark);font-weight:600;font-size:13px;letter-spacing:normal;font-family:inherit;cursor:pointer;}
+.att-all:focus-visible{outline:3px solid var(--att-green);outline-offset:2px;}
 .att-badge{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--att-white);background:var(--att-green);border-radius:20px;padding:2px 8px;margin-left:auto;}
 .att-player{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;cursor:pointer;}
 .att-player + .att-player{border-top:1px solid var(--att-dim);}
@@ -55,5 +57,6 @@
 .att-confirm-btns button{min-height:44px;padding:0 16px;border-radius:10px;font-weight:600;font-size:15px;font-family:inherit;cursor:pointer;}
 .att-confirm-no{border:1px solid var(--att-line);background:var(--att-white);color:var(--att-ink);}
 .att-confirm-yes{border:0;background:var(--att-red);color:var(--att-white);}
+.att-confirm-yes.att-confirm-go{background:var(--att-green);}
 .att-confirm-btns button:focus-visible{outline:3px solid var(--att-green);outline-offset:2px;}
 @media (prefers-reduced-motion: reduce){ .att-switch,.att-switch::after{transition:none;} }
