@@ -286,6 +286,20 @@ test('a team event’s own live row has the tab in its strip and the same done s
   assert.match(done, /<tr class="live-match-row live-done">/);
 });
 
+test('a team event’s live row takes a page’s markPlayer and matchNote (Control Center’s attendance marks)', () => {
+  const EV = 'pickledrive-anniversary-2026';
+  const team = buildDayModel(eventConfig(EV), eventConfig(EV).days[0], loadSnapshot(EV), { now: caseTime(EV), alwaysLive: true });
+  const m = { ...team.matches.find(x => x.t1p1 !== 'TBD'), played: false, t1Score: '', t2Score: '' };
+  const html = liveRowHTML(team, '1', m, {
+    markPlayer: (name, x) => (x === m && name === m.t2p1 ? 'att-not-in' : ''),
+    matchNote: x => (x === m ? '<span class="att-not-in-chip">1 not in</span>' : ''),
+  });
+  assert.ok(html.includes(`<span class="p att-not-in">${m.t2p1}</span>`), 'the marked player carries the class');
+  assert.ok(html.includes(`<span class="p">${m.t1p1}</span>`), 'the others do not');
+  assert.match(html, /<span class="live-round">[^<]*<\/span><span class="att-not-in-chip">1 not in<\/span><\/td>/);
+  assert.doesNotMatch(liveRowHTML(team, '1', m), /att-not-in/, 'without the hooks: no marks');
+});
+
 // ---- columns: Control Center's Live Matches in two columns (pampanga-interclub-year-end-2026-spec.md §6.3) ----
 
 test('columns: 2 lays a facility\'s courts out in two tables, the first half of the courts beside the second', () => {

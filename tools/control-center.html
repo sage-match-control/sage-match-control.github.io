@@ -2652,9 +2652,11 @@ function drawLiveMatches(){
     boardEl: liveBoardEl, metaEl: liveBoardMetaEl,
     extrasEl: facilityProgressEl,
     facilityExtras: name => facilityProgressCardHTML(name, progressForFacility(name), ATT_STATUS ? ATT_STATUS.people(name) : null),
-    markPlayer: team ? undefined : attMarkPlayer,
-    matchNote: team ? undefined : attNotInChipHTML,
-    liveRow: team ? teams.liveRow : undefined,
+    markPlayer: attMarkPlayer,
+    matchNote: attNotInChipHTML,
+    // A team event's rows are teams.js's own; they take the same attendance marks, as the operator board marks a
+    // team event's players too.
+    liveRow: team ? (court, m) => teams.liveRow(court, m, null, { markPlayer: attMarkPlayer, matchNote: attNotInChipHTML }) : undefined,
     emptyMatchupHTML: team ? '<div class="live-matchup">&nbsp;</div>' : '',
     courtCell: scoreEntryAvailable() ? courtCellDeco : undefined,
     // A done court (its match's scores in, still on the court) counts apart from the courts in play; its
