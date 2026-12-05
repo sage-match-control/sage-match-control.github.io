@@ -46,6 +46,23 @@ test('inter-club: two teams level on matchups won go by their head-to-head match
   assert.deepEqual(ranked(['B', 'A', 'D', 'C'], matches).ties, []);
 });
 
+test('inter-club: two level that have not met yet go by matches won, then point differential', () => {
+  // Mid-bracket. A and B 1-0, not met: A beat C 2-1 (2 matches), B beat D 3-0 (3 matches).
+  const byMatches = [...mu('A', 'C', [[11, 0], [11, 0], [0, 11]]), ...mu('B', 'D', WIN)];
+  assert.deepEqual(codes(ranked(['A', 'B', 'C', 'D'], byMatches)).slice(0, 2), ['B', 'A']);
+  // Both 3-0 on matches: A +15, B +33.
+  const byPoints = [...mu('A', 'C', [[11, 5], [11, 5], [11, 8]]), ...mu('B', 'D', WIN)];
+  assert.deepEqual(codes(ranked(['A', 'B', 'C', 'D'], byPoints)).slice(0, 2), ['B', 'A']);
+  // Level on both: sheet order kept, and nothing Tied mid-bracket.
+  const level = [...mu('A', 'C', WIN), ...mu('B', 'D', WIN), ...mu('A', 'B', [[null, null], [null, null], [null, null]])];
+  assert.deepEqual(codes(ranked(['B', 'A', 'C', 'D'], level)).slice(0, 2), ['B', 'A']);
+  assert.deepEqual(ranked(['B', 'A', 'C', 'D'], level).ties, []);
+  // Once they meet, the head-to-head matchup decides, whatever the records: A and B 2-0, A beat B, B won more matches.
+  const TWO_ONE = [[11, 9], [11, 9], [0, 11]];
+  const met = [...mu('A', 'B', TWO_ONE), ...mu('A', 'C', TWO_ONE), ...mu('B', 'C', WIN), ...mu('B', 'D', WIN)];
+  assert.deepEqual(codes(ranked(['B', 'A', 'C', 'D'], met)).slice(0, 2), ['A', 'B']);
+});
+
 test('inter-club: three in a circle are broken by matches won over the whole bracket', () => {
   // A beat B 3-0, B beat C 2-1, C beat A 2-1: matches won A 4, C 3, B 2.
   const matches = [...mu('A', 'B', WIN), ...mu('B', 'C', [[11, 0], [11, 0], [0, 11]]), ...mu('C', 'A', [[11, 0], [11, 0], [0, 11]])];
