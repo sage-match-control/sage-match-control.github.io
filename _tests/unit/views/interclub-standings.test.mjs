@@ -108,3 +108,12 @@ test('pointMeasure "differential" on the points and games tables: PD in public, 
     assert.match(cc, /<th class="num">PD<\/th><th class="num">Quotient<\/th><\/tr>/);
   }
 });
+
+test('rankNumbers false (the Hub): the same order, flags and bars, but no rank numbers and no # head', () => {
+  const m = modelOf(PLAYED());
+  const html = groupTableHTML(m, 'A', m.standings, { rankNumbers: false });
+  assert.deepEqual(names(html), ['Aces', 'Cats', 'Bolts']);
+  assert.match(html, /<th class="rk"><\/th><th>Team<\/th>/);
+  assert.equal((html.match(/<td class="rk"><\/td>/g) || []).length, 3);
+  assert.doesNotMatch(html, /<td class="rk">\d/);
+});

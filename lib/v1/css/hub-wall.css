@@ -135,7 +135,7 @@ body.hub-wall > :not(#hubWall){ display:none !important; }
 .hw-table td.tm .tm-in{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .hw-table td.tm small{ display:block; font-size:.78em; font-weight:500; color:var(--ink-soft); overflow:hidden; text-overflow:ellipsis; }
 /* The point columns apart from the won–lost ones: a rule before PF, and the measure (PD) bold on a light band. */
-.hw-table th.pt:nth-of-type(5), .hw-table td.pt:nth-of-type(5){ border-left:1px solid var(--line); }
+.hw-table th.pf, .hw-table td.pf{ border-left:1px solid var(--line); }
 .hw-table th.ms, .hw-table td.ms{ background:color-mix(in srgb, var(--paper) 55%, var(--white)); }
 .hw-table td.ms{ font-weight:800; }
 .hw-table tr.lead td{ background:color-mix(in srgb, var(--wall-leader, #C3D62E) 45%, var(--white)); }

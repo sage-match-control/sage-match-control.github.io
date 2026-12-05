@@ -65,10 +65,13 @@ test('the standings wall, Round 1: every bracket\'s table with Matchups, Matches
   assert.equal(title, 'Standings');
   assert.equal(stage, 'Round 1');
   assert.equal((html.match(/class="hw-table"/g) || []).length, 2);
-  assert.match(html, /<th class="wl" title="Matchups won–lost">Matchups<\/th><th class="wl">Matches<\/th><th class="pt">PF<\/th><th class="pt">PA<\/th><th class="ms">PD<\/th>/);
+  assert.match(html, /<tr><th class="tm">Team<\/th><th class="wl" title="Matchups won–lost">Matchups<\/th><th class="wl">Matches<\/th><th class="pt pf">PF<\/th><th class="pt">PA<\/th><th class="ms">PD<\/th>/);
   assert.equal((html.match(/<tr class="lead">/g) || []).length, 2, 'one leader a bracket');
+  // In rank order, but with no rank numbers: no # column at all.
+  assert.doesNotMatch(html, /class="rk"|c-rk|>#</);
+  assert.match(html, /<tr class="lead">\s*<td class="tm">/);
   // Each column's width is set on a <col>, in the table's own type, not on its smaller header cell.
-  assert.match(html, /<colgroup><col class="c-rk"><col class="c-tm"><col class="c-wl"><col class="c-wl"><col class="c-pt"><col class="c-pt"><col class="c-ms"><\/colgroup>/);
+  assert.match(html, /<colgroup><col class="c-tm"><col class="c-wl"><col class="c-wl"><col class="c-pt"><col class="c-pt"><col class="c-ms"><\/colgroup>/);
   assert.match(html, /<div class="hw-grid hw-grid-4 hw-grid-auto">/, 'the number to a row is fitted to the screen');
   assert.match(html, /<p class="hw-key">Matchups and Matches won–lost · PF points for · PA points against · PD point differential \(PF − PA\)<\/p>/);
   // The key sits at the top, under the head's title, above the tables.
@@ -98,7 +101,7 @@ test('Day 2\'s standings wall: two halves, each in its division\'s colour; Prime
   assert.equal((html.match(/<section class="hw-half"/g) || []).length, 2);
   assert.match(html, /<section class="hw-half" style="--div:#3E5C76"><h2 class="hw-half-title"><span>Select<\/span>Groups<\/h2>/);
   assert.match(html, /<section class="hw-half" style="--div:#8E3B46"><h2 class="hw-half-title"><span>Prime<\/span>Eliminations<\/h2>/);
-  assert.match(html, /<th class="wl">Match pts<\/th><th class="pt">PF<\/th><th class="pt">PA<\/th><th class="ms">PD<\/th><th class="pl">Played<\/th>/);
+  assert.match(html, /<th class="wl">Match pts<\/th><th class="pt pf">PF<\/th><th class="pt">PA<\/th><th class="ms">PD<\/th><th class="pl">Played<\/th>/);
   assert.match(html, /<p class="hw-key">Match pts: 3 for a 2–0 win/);
   // Each half's key sits under its title, above its tables.
   assert.equal((html.match(/<\/h2><p class="hw-key">[^<]*<\/p><div class="hw-grid/g) || []).length, 2);

@@ -550,3 +550,15 @@ test('teamLogos: every team name has its logo in place of a mark, and a card wit
   const sf = m.team.matchups.find(x => x.side1 === 'SF-A' && x.side2 === 'SF-4');
   assert.equal((matchupCardHTML(m, sf, {}, new Set(), {}).match(/class="team-logo"/g) || []).length, 1, 'SF-A is Aces; SF-4 is still TBD');
 });
+
+test('rankNumbers false (the Hub): a points or games bracket table keeps its order but prints no rank numbers', () => {
+  for(const scoring of ['games', 'points']){
+    const m = gamesModel(scoring);
+    const html = groupTableHTML(m, '1', m.standings, { rankNumbers: false });
+    const order = h => [...h.matchAll(/<td class="tm">(?:<[^>]+>)*([A-Za-z]+)/g)].map(x => x[1]);
+    assert.deepEqual(order(html), order(groupTableHTML(m, '1', m.standings)), scoring);
+    assert.match(groupTableHTML(m, '1', m.standings), /<td class="rk">1<\/td>/, 'Control Center keeps them');
+    assert.match(html, /<th class="rk"><\/th><th>Team<\/th>/, scoring);
+    assert.doesNotMatch(html, /<td class="rk">\d/, scoring);
+  }
+});
