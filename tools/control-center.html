@@ -1706,6 +1706,8 @@ const liveChannel = createLiveChannel({
   baseUrl: LIVE_BASE_URL,
   enabled: !!LIVE_BASE_URL && !FIXTURE,
   onSnapshot: () => { loadLiveData(); renderOrganizerStatus(); },
+  // The "Live updates" line follows the socket at once; a tick later, as follow() can call it mid-reset.
+  onStatus: () => setTimeout(renderOrganizerStatus, 0),
 });
 
 // ---- Runtime state, resolved per event/day selection (see "Event/day
@@ -2549,6 +2551,7 @@ const courtDialog = createCourtDialog({
   apiBase: CLOUD_RUN_BASE_URL, getToken: currentAuthToken, fixture: FIXTURE,
   matchesFor: f => MATCHES.filter(x => x.facility === f),
   dayMatches: () => MATCHES,
+  teamCodes: () => (MODEL.standings || []).map(s => s.teamCode),
   eventType: () => CURRENT_TYPE,
   describe: describeMatchForDialog,
   multiFacility: () => FACILITIES.length > 1,

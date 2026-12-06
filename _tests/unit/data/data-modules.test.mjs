@@ -275,7 +275,7 @@ class FakeSocket {
   send(m) { this.sent.push(m); }
   close() { this.closed = true; this.readyState = 3; if (this.onclose) this.onclose(); }
   open() { this.readyState = 1; this.onopen(); }
-  push(obj) { this.onmessage({ data: typeof obj === 'string' ? obj : JSON.stringify(obj) }); }
+  push(obj) { if (this.onmessage) this.onmessage({ data: typeof obj === 'string' ? obj : JSON.stringify(obj) }); }
 }
 
 function liveSetup(t, options = {}) {
@@ -396,6 +396,69 @@ test('live channel: pause closes it and stops retrying; resume opens it again', 
   assert.equal(FakeSocket.instances.length, 1);
   channel.resume();
   assert.equal(FakeSocket.instances.length, 2);
+});
+
+// A browser's close() on a connection that has died (Wi-Fi dropped, laptop slept) waits for a closing handshake
+// that never comes: readyState sits at CLOSING and onclose fires much later, or not at all.
+const deadClose = ws => { ws.close = function(){ this.closed = true; this.readyState = 2; }; };
+
+test('live channel: a missing pong reconnects at once, without waiting for the dead socket\'s close event', t => {
+  const { channel } = liveSetup(t);
+  mock.method(Math, 'random', () => 0);
+  t.after(() => mock.restoreAll());
+  channel.follow('e', 'd');
+  const [ws] = FakeSocket.instances;
+  ws.open();
+  deadClose(ws);
+  mock.timers.tick(LIVE_PING_MS);
+  mock.timers.tick(LIVE_PONG_TIMEOUT_MS);
+  assert.equal(ws.closed, true);
+  mock.timers.tick(1000);
+  assert.equal(FakeSocket.instances.length, 2, 'a new socket a second later');
+  FakeSocket.instances[1].open();
+  assert.equal(channel.isOpen(), true);
+  if(ws.onclose) ws.onclose();                                    // the dead socket's close, very late
+  mock.timers.tick(LIVE_RETRY_MAX_MS * 2);
+  assert.equal(FakeSocket.instances.length, 2, 'the late close starts nothing');
+  assert.equal(channel.isOpen(), true, 'and leaves the new socket alone');
+});
+
+test('live channel: onStatus says when the socket opens and when it drops, once per change', t => {
+  const statuses = [];
+  const { channel } = liveSetup(t, { onStatus: open => statuses.push(open) });
+  mock.method(Math, 'random', () => 0);
+  t.after(() => mock.restoreAll());
+  channel.follow('e', 'd');
+  FakeSocket.instances[0].open();
+  assert.deepEqual(statuses, [true]);
+  FakeSocket.instances[0].close();
+  assert.deepEqual(statuses, [true, false]);
+  mock.timers.tick(1000);
+  FakeSocket.instances[1].close();
+  assert.deepEqual(statuses, [true, false], 'still down: nothing new');
+  mock.timers.tick(2000);
+  FakeSocket.instances[2].open();
+  assert.deepEqual(statuses, [true, false, true]);
+  channel.pause();
+  assert.deepEqual(statuses, [true, false, true, false], 'paused: not connected');
+});
+
+test('live channel: the browser coming back online reconnects at once', t => {
+  const win = new EventTarget();
+  Object.defineProperty(globalThis, 'window', { value: win, configurable: true, writable: true });
+  t.after(() => { delete globalThis.window; });
+  const { channel } = liveSetup(t);
+  channel.follow('e', 'd');
+  FakeSocket.instances[0].close();                                // offline: the retry waits
+  assert.equal(FakeSocket.instances.length, 1);
+  win.dispatchEvent(new Event('online'));
+  assert.equal(FakeSocket.instances.length, 2, 'no waiting for the retry');
+  FakeSocket.instances[1].open();
+  win.dispatchEvent(new Event('online'));
+  assert.equal(FakeSocket.instances.length, 2, 'an open socket is kept');
+  channel.pause();
+  win.dispatchEvent(new Event('online'));
+  assert.equal(FakeSocket.instances.length, 2, 'a paused channel stays closed');
 });
 
 test('live channel: disabled (no address, or a fixture) never connects', t => {
@@ -580,6 +643,25 @@ test('attendance signal: onStatus fires once per change of state, not once per r
   assert.deepEqual(statuses, [false, true]);
   FakeSocket.instances[3].close();
   assert.deepEqual(statuses, [false, true, false]);
+});
+
+test('attendance signal: a missing pong reconnects at once, without waiting for the dead socket\'s close event', t => {
+  const { signal, statuses } = signalSetup(t);
+  const [ws] = FakeSocket.instances;
+  ws.open();
+  deadClose(ws);
+  mock.timers.tick(LIVE_PING_MS);
+  mock.timers.tick(LIVE_PONG_TIMEOUT_MS);
+  assert.equal(ws.closed, true);
+  assert.deepEqual(statuses, [true, false], 'reported down at once');
+  mock.timers.tick(1000);
+  assert.equal(FakeSocket.instances.length, 2, 'a new socket a second later');
+  FakeSocket.instances[1].open();
+  if(ws.onclose) ws.onclose();
+  mock.timers.tick(LIVE_RETRY_MAX_MS * 2);
+  assert.equal(FakeSocket.instances.length, 2, 'the late close starts nothing');
+  assert.equal(signal.isOpen(), true);
+  assert.deepEqual(statuses, [true, false, true]);
 });
 
 test('attendance signal: the first open is reported, even before any failure', t => {

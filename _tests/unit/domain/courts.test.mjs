@@ -39,6 +39,24 @@ test('courtSuggestions leaves out played, live and BYE matches', () => {
   assert.deepEqual(courtSuggestions(ms, '1').map(m => m.num), [1]);
 });
 
+test('courtSuggestions leaves out a matchup tiebreaker game its other games already settled', () => {
+  // Pampanga Day 2's #19: PA won games 1 and 2, so PA v PB's _TB game is never played.
+  const g1 = mk({ num: 1, matchUp: 'PA v PB', t1: 'PA_1', t2: 'PB_1', t1Score: 11, t2Score: 5, played: true });
+  const g2 = mk({ num: 2, matchUp: 'PA v PB', t1: 'PA_2', t2: 'PB_2', t1Score: 11, t2Score: 9, played: true });
+  const tb = mk({ num: 19, matchUp: 'PA v PB', t1: 'PA_TB', t2: 'PB_TB', time: '9:25 AM' });
+  const open = mk({ num: 20, matchUp: 'PC v PD', t1: 'PC_TB', t2: 'PD_TB', time: '9:25 AM' });
+  const c1 = mk({ num: 3, matchUp: 'PC v PD', t1: 'PC_1', t2: 'PD_1', t1Score: 11, t2Score: 5, played: true });
+  const c2 = mk({ num: 4, matchUp: 'PC v PD', t1: 'PC_2', t2: 'PD_2', t1Score: 5, t2Score: 11, played: true });
+  assert.deepEqual(courtSuggestions([g1, g2, tb, open, c1, c2], '2').map(m => m.num), [20]);
+});
+
+test('courtSuggestions leaves out a tiebreaker match whose slots are not teams yet, given the team codes', () => {
+  const tb = mk({ num: 40, t1: 'TB-P1_', t2: 'TB-P2_' });
+  const ok = mk({ num: 41 });
+  assert.deepEqual(courtSuggestions([tb, ok], '1', { teamCodes: ['PA', 'PB'] }).map(m => m.num), [41]);
+  assert.deepEqual(courtSuggestions([tb, ok], '1').map(m => m.num), [40, 41], 'no team codes: the rule cannot tell');
+});
+
 test('courtSuggestions sorts by Schedule time with none last, then this court first, then number', () => {
   const ms = [
     mk({ num: 10, time: '' }),
