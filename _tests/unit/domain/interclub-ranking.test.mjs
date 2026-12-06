@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../../../lib/v1/domain/teams.js';
 import * as R from '../../../lib/v1/domain/team-ranking.js';
+import { rankBracket, bracketAdvance } from '../../../lib/v1/domain/team-stages.js';
 import { divisionsOf, divisionOfSide } from '../../../lib/v1/domain/team-divisions.js';
 import { rowsToStandings } from '../../../lib/v1/domain/standings.js';
 import { parseCSV } from '../../../lib/v1/domain/csv.js';
@@ -148,6 +149,44 @@ test('Select: three level on matches won go by point differential, then two left
   assert.deepEqual(out.ties.map(t => [t.codes.slice().sort(), t.playoff]), [[['A', 'B', 'C'], 'tiebreaker']]);
 });
 
+test('Select: three level on matches won go by matchups won before point differential (owner, 6 Dec 2026)', () => {
+  // A, B and C each win 4 matches. Matchups won: A 2 (beat B, C), B 1 (beat C), C 1 (beat D). Point differential:
+  // C +25, B -2, A -47, so it alone would read C, B, A. D wins 6 matches and is first on matches won.
+  const matches = [...mu('A', 'B', TWO_ONE), ...mu('A', 'C', TWO_ONE), ...mu('A', 'D', LOSE),
+    ...mu('B', 'C', TWO_ONE), ...mu('B', 'D', [[11, 9], [9, 11], [9, 11]]), ...mu('C', 'D', [[11, 0], [11, 0], [0, 11]])];
+  const recs = R.teamBracketRecords(T.buildTeamData(matches, rowsIn('Select', 'A', 'B', 'C', 'D'), { scoring: 'games' }).matchups);
+  assert.deepEqual(['A', 'B', 'C'].map(c => [recs.get(c).won, recs.get(c).muWon, recs.get(c).pf - recs.get(c).pa]),
+    [[4, 2, -47], [4, 1, -2], [4, 1, 25]]);
+  // A by matchups won; B and C, level on it, by their head-to-head matchup (B beat C).
+  const out = rankedIn('Select', ['C', 'B', 'A', 'D'], matches);
+  assert.deepEqual(codes(out), ['D', 'A', 'B', 'C']);
+  assert.deepEqual(out.ties, []);
+});
+
+test('a team typed into a next-round slot takes that place, whatever the rules say (owner, 6 Dec 2026)', () => {
+  // The rules read D, A, B, C (the test above).
+  const matches = [...mu('A', 'B', TWO_ONE), ...mu('A', 'C', TWO_ONE), ...mu('A', 'D', LOSE),
+    ...mu('B', 'C', TWO_ONE), ...mu('B', 'D', [[11, 9], [9, 11], [9, 11]]), ...mu('C', 'D', [[11, 0], [11, 0], [0, 11]])];
+  const list = ['A', 'B', 'C', 'D'];
+  const data = T.buildTeamData(matches, rowsIn('Select', ...list), { scoring: 'games' });
+  const model = { event: { pointMeasure: 'differential' } };
+  const order = slots => codes(rankBracket(model, rowsIn('Select', ...list), data.matchups, false, slots === null ? null : { slots: slots.map(team => ({ team })) }).ranked);
+  assert.deepEqual(order(null), ['D', 'A', 'B', 'C'], 'no slots: the rules');
+  assert.deepEqual(order([null, null]), ['D', 'A', 'B', 'C'], 'nothing typed yet: the rules');
+  assert.deepEqual(order(['B', 'C']), ['B', 'C', 'D', 'A'], 'both typed: the organiser\'s two first, the rest by the rules');
+  assert.deepEqual(order([null, 'C']), ['D', 'C', 'A', 'B'], 'only 2nd typed: it takes 2nd, the rules fill the rest');
+  assert.deepEqual(order(['X9', null]), ['D', 'A', 'B', 'C'], 'a team from another bracket is ignored');
+  // A tie the organiser has settled by typing a team in is no longer flagged.
+  const circle = [...mu('A', 'B', [[5, 0], [5, 0], [0, 10]]), ...mu('B', 'C', [[5, 0], [5, 0], [0, 10]]), ...mu('C', 'A', [[5, 0], [5, 0], [0, 10]])];
+  const cData = T.buildTeamData(circle, rowsIn('Select', 'A', 'B', 'C'), { scoring: 'games' });
+  const untyped = rankBracket(model, rowsIn('Select', 'A', 'B', 'C'), cData.matchups, false, { slots: [{ team: null }] });
+  assert.equal(untyped.ranked.ties.length, 1);
+  const settled = rankBracket(model, rowsIn('Select', 'A', 'B', 'C'), cData.matchups, false, { slots: [{ team: 'C' }] });
+  assert.deepEqual(codes(settled.ranked), ['C', 'A', 'B']);
+  assert.deepEqual(settled.ranked.ties, []);
+  assert.equal(settled.rankOf('C'), 1);
+});
+
 test('inter-club records: matchups and matches won and lost, PF, PA, point differential and quotient', () => {
   const data = T.buildTeamData([...mu('A', 'B', [[11, 9], [5, 11], [11, 7]]), ...mu('A', 'C', [[11, 0], [null, null], [null, null]])], rows('A', 'B', 'C'), { scoring: 'games' });
   const recs = R.teamBracketRecords(data.matchups);
@@ -174,6 +213,31 @@ test('measureText: point differential signed, quotient to three places, a dash b
   assert.equal(R.measureText({ pf: 0, pa: 0 }, 'quotient'), '—');
   assert.equal(R.measureLabel('differential'), 'PD');
   assert.equal(R.measureLabel('quotient'), 'Q');
+});
+
+// ---- a slot whose name the workbook replaced with the team typed in (Day 2, 6 Dec 2026) ----------------------------
+
+const MATCH_HEADER = 'matchNumber,matchUp,court,Schedule,CourtAssignment,teamCode1,team1Player1,team1Player2,team1Score,teamCode2,team2Player1,team2Player2,team2Score';
+const csvRow = (num, matchUp, c1, c2) => `${num},${matchUp},,2:50 PM,Court ${num},${c1},a,b,,${c2},c,d,`;
+const SLOTS_STANDINGS = ['teamCode,teamName,totalPoints,totalOpponentPoints,quotient,bracket,division',
+  'SB1,S B1,0,0,-,B,Select', 'SB2,S B2,0,0,-,B,Select', 'SC1,S C1,0,0,-,C,Select', 'SC5,S C5,0,0,-,C,Select',
+  'PA,P A,0,0,-,Prime,Prime', 'PC,P C,0,0,-,Prime,Prime', 'PF,P F,0,0,-,Prime,Prime', 'PG,P G,0,0,-,Prime,Prime'].join(NL);
+const slotsModel = rows => buildDayModel(eventConfigFrom({ events: { e: { type: 'team', teamRanking: 'inter-club', days: {} } } }, 'e'),
+  { key: 'd2' }, { isLive: true, facilities: [{ name: 'F', matchesCsv: [MATCH_HEADER, ...rows].join(NL), standingsCsv: SLOTS_STANDINGS }] }, { alwaysLive: true });
+
+test('bracketAdvance: a slot renamed to the team typed in keeps its place (QF side 1 = 1st, side 2 = 2nd)', () => {
+  // As the Day 2 workbook writes it: QF-1C typed SC5 ("QF-SC5 v QF-2B"), QF-2C typed SC1 ("QF-1B v QF-SC1").
+  const model = slotsModel([csvRow(205, 'QF-1B v QF-SC1', 'QF-1B_1', 'QF-SC1_1'), csvRow(209, 'QF-SC5 v QF-2B', 'QF-SC5_1', 'QF-2B_1')]);
+  const c = bracketAdvance(model, 'groups', 'C', 'Select');
+  assert.deepEqual(c.slots.map(s => [s.slot, s.team]), [['QF-1C', 'SC5'], ['QF-2C', 'SC1']]);
+  const b = bracketAdvance(model, 'groups', 'B', 'Select');
+  assert.deepEqual(b.slots.map(s => [s.slot, s.team]), [['QF-1B', null], ['QF-2B', null]], 'named slots unchanged');
+});
+
+test('bracketAdvance: renamed semifinal seeds keep theirs (SF1 = seed 1 v 4, SF2 = seed 2 v 3)', () => {
+  const model = slotsModel([csvRow(175, 'SF-PA v SF-PC', 'SF-PA_1', 'SF-PC_1'), csvRow(177, 'SF-PF v SF-PG', 'SF-PF_1', 'SF-PG_1')]);
+  const adv = bracketAdvance(model, 'eliminations', 'Prime', 'Prime');
+  assert.deepEqual(adv.slots.map(s => [s.slot, s.team]), [['SF-P1', 'PA'], ['SF-P2', 'PF'], ['SF-P3', 'PG'], ['SF-P4', 'PC']]);
 });
 
 // ---- events.json: pointMeasure and teamRanking --------------------------------------------------------------------
