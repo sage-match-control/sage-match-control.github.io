@@ -9,6 +9,7 @@ import * as A from '../../../lib/v1/domain/awards.js';
 import * as Att from '../../../lib/v1/domain/attendance.js';
 import * as G from '../../../lib/v1/domain/schedule-grid.js';
 import { buildDayModel } from '../../../lib/v1/domain/model.js';
+import { categoryLabel } from '../../../lib/v1/domain/codes.js';
 import { loadSnapshot, eventConfig, caseTime, SNAPSHOTS } from '../../helpers/fixtures.mjs';
 
 // A day's data from short rows: [num, time, court, t1, p1, p2, s1, t2, q1, q2, s2]
@@ -125,6 +126,33 @@ test('the team fixture: matchups, advancing teams and podium', () => {
   assert.equal(podium.category, '__team__');
   if (finals.result.state === 'final') assert.ok(podium.gold && podium.silver);
   assert.equal(podium.warning, null);
+});
+
+test('a day of divisions has one team podium per division, each from its own Final and Bronze', () => {
+  const NL = String.fromCharCode(10);
+  const header = 'matchNumber,matchUp,court,Schedule,CourtAssignment,teamCode1,team1Player1,team1Player2,team1Score,teamCode2,team2Player1,team2Player2,team2Score';
+  const row = (n, matchUp, x, y, s1 = '', s2 = '') => `${n},${matchUp},,9:00 AM,Court 1,${x}_1,A,B,${s1},${y}_1,C,D,${s2}`;
+  const standings = ['teamCode,teamName,totalPoints,totalOpponentPoints,quotient,bracket,division',
+    'SA1,Select One,0,0,-,A,Select', 'SA2,Select Two,0,0,-,A,Select', 'SA3,Select Three,0,0,-,A,Select', 'SA4,Select Four,0,0,-,A,Select',
+    'PA,Prime A,0,0,-,Prime,Prime', 'PB,Prime B,0,0,-,Prime,Prime', 'PC,Prime C,0,0,-,Prime,Prime', 'PD,Prime D,0,0,-,Prime,Prime'].join(NL);
+  // Prime's playoffs come first by match number and are played; Select's are not yet.
+  const rows = [row(1, 'Br-PC v Br-PD', 'Br-PC', 'Br-PD', 11, 5), row(2, 'Fi-PA v Fi-PB', 'Fi-PA', 'Fi-PB', 11, 9),
+    row(3, 'Br-SA3 v Br-SA4', 'Br-SA3', 'Br-SA4'), row(4, 'Fi-SA1 v Fi-SA2', 'Fi-SA1', 'Fi-SA2')];
+  const day = buildDayModel({ key: 'e', type: 'team', display: {}, days: [], title: 'E' }, { key: 'd' },
+    { isLive: true, facilities: [{ name: 'F', matchesCsv: [header, ...rows].join(NL), standingsCsv: standings }] }, { now: 0 });
+
+  const podiums = A.buildTeamPodiums(day);
+  assert.deepEqual(podiums.map(p => p.category), ['__team__:Select', '__team__:Prime'], 'in the day\'s division order');
+  const [select, prime] = podiums;
+  assert.deepEqual([select.gold, select.silver, select.bronze], [null, null, null], 'Select: pending');
+  assert.deepEqual([prime.gold.teamName, prime.silver.teamName, prime.bronze.teamName], ['Prime A', 'Prime B', 'Prime C']);
+  assert.equal(categoryLabel('__team__:Select', {}), 'Select Team Championship');
+  assert.equal(categoryLabel('__team__', {}), 'Team Championship');
+
+  // A day without divisions keeps its one podium.
+  const ev = 'pickledrive-anniversary-2026';
+  const plain = buildDayModel(eventConfig(ev), eventConfig(ev).days[0], loadSnapshot(ev), { now: caseTime(ev) });
+  assert.deepEqual(A.buildTeamPodiums(plain), [A.buildTeamPodium(plain)]);
 });
 
 // ---- awards ----------------------------------------------------------------------------------------------

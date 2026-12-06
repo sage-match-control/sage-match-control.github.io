@@ -2784,7 +2784,10 @@ function awardsCardHTML(p){
 
 function renderAwards(){
   if(!awardsGridEl || !awardsSummaryBarEl) return;
-  const podiums = CURRENT_TYPE === 'team' ? [Awards.buildTeamPodium(MODEL)] : Awards.buildPodiums(MODEL);
+  // A team day of divisions has one podium per division (buildTeamPodiums; the typeof guard covers a cached awards.js).
+  const podiums = CURRENT_TYPE === 'team'
+    ? (typeof Awards.buildTeamPodiums === 'function' ? Awards.buildTeamPodiums(MODEL) : [Awards.buildTeamPodium(MODEL)])
+    : Awards.buildPodiums(MODEL);
 
   if(awardsChampionBannerEl) awardsChampionBannerEl.innerHTML = overallChampionHTML(Awards.computeOverallChampion(MODEL));
 
