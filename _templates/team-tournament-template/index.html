@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="/lib/v1/css/standings.css">
 <link rel="stylesheet" href="/lib/v1/css/teams.css">
 <link rel="stylesheet" href="/lib/v1/css/hub.css">
+<link rel="stylesheet" href="/lib/v1/css/hub-wall.css">
 <style>
   /* ============================ THEME ============================
      S.A.G.E. house palette — navy structure, green accent, off-white
@@ -63,6 +64,11 @@
     --muted:var(--ink-soft);
     --navy-mid:var(--navy-deep);
     --card-shadow: 0 18px 40px -20px color-mix(in srgb, var(--navy-deep) 28%, transparent);
+
+    /* The crowd walls (?wall=live, ?wall=standings; lib/v1/css/hub-wall.css): a finished match's colour, and the
+       tint behind a bracket's leaders. Optional: without them the walls use an olive and a yellow-green. */
+    --wall-final:var(--green-dark);
+    --wall-leader:var(--green);
   }
 
                                                     /* Below the desktop breakpoint brackets already stack, so there's nothing to toggle. */

@@ -123,6 +123,25 @@ meeting another team in a matchup won on total points (or on games won, with
    These are the one place relative paths are correct: they sit inside the
    event's own folder, unlike the shared site assets in §6.
 
+   Two optional images follow the pubmat when the organiser wants them. Both are
+   markup in the shells, with nothing in `events.json`. `events/pampanga-interclub-2026/`
+   has both, and they work on any template:
+
+   - **A title graphic.** When the pubmat's title is artwork, drop it in
+     (`assets/title.webp`) and make the hero's title
+     `<h1 class="title title-art"><img src="assets/title.webp" alt="" width="…" height="…"><span class="title-text">{{EVENT_TITLE}}</span></h1>`,
+     copying that page's `h1.title.title-art` and `.title-text` rules. The words
+     stay in the `<h1>` for screen readers. The Hub's bar and the crowd walls'
+     headers show the graphic in place of the title. On the schedule board, add
+     the class `bezel-art-on` to `.bezel` and an `<img class="bezel-art">` after
+     its logo.
+   - **The organiser's logo.** Mark the banner's organiser image
+     `data-organiser="Organized by:"` (the value is the label). The Hub's bar
+     shows it beside a title graphic (not beside a text title), and the crowd
+     walls' headers show it before the day. On the schedule board, add a hidden
+     `<div class="bezel-org" hidden><span>Organized by:</span><img …></div>` to
+     the bezel. The board's crowd wall shows it from 1280 px wide.
+
 3. **Replace every `{{TOKEN}}`.** See §3 for the full list per template.
    When done, this must come back empty:
 
@@ -187,8 +206,10 @@ meeting another team in a matchup won on total points (or on games won, with
      on that day by its date (`lib/v1/domain/board-day.js`).
    - **`CAT_META`** — one entry per `<DIVISION><EVENT>` code, giving each
      category its chip label and the hue that tints its cells. For a team
-     event it is one hue per bracket (`G` and the bracket's number or letter:
-     `G1` is Bracket 1, `GA` Bracket A) plus `PO` for every playoff match. We choose these colours ourselves, because
+     event it is one hue per bracket (`G` and the bracket's number, letter or
+     word: `G1` is Bracket 1, `GA` Bracket A, `GPrime` a division's one bracket),
+     `R2-<n>` for each bracket of a second round robin (`round2`, step 7), `TB`
+     for a tiebreaker match, plus `PO` for every playoff match. We choose these colours ourselves, because
      the team workbook's `SCHEDULE` tab is uncoloured. Keep each hue dark
      enough that navy text stays readable on its 40% tint. A numbered bracket
      with no entry still gets a `BR <n>` chip in grey; a lettered one gets a
@@ -216,6 +237,20 @@ meeting another team in a matchup won on total points (or on games won, with
    Nothing to configure. It relies on court numbers that run on across a
    day's facilities (Main 1–4, Annex 5–9), which the workbooks' `SCHEDULE`
    tabs set.
+
+   The same page also opens in two other modes, set in the link, at any event:
+
+   - **`?halves=1`, the operator board:** the courts in two halves stacked on one
+     screen, scrolling together, with the slot in play outlined and kept in view.
+   - **`?wall=1`, the crowd wall:** large type, the slot in play and the next three.
+     Each screen picks its courts with `&courts=`, and `&slot=HHMM` holds it on one
+     slot. It follows the play, not the clock, and Mission Control's **Schedule
+     wall** card can step or hold it.
+
+   A finished match on the wall takes `--wall-final` from the theme, and
+   `--green-dark` without it. At an inter-club event (`teamRanking`, step 7),
+   Mission Control's **Wall screens** tile lists every wall link for the day. At
+   any other event, build the links by hand.
 
 7. **Add the event + its days to the shared config.** In the `event-data`
    repo, open `config/events.json` and add an entry to `events` for
@@ -325,8 +360,35 @@ meeting another team in a matchup won on total points (or on games won, with
      quotient. Without it the event scores as PickleDrive did (`"points"`). An
      event whose two teams at 1–1 head-to-head go straight to a playoff, with no
      head-to-head quotient, also sets `"headToHeadQuotient": false` on the event.
-   - `teamScoring`, `headToHeadQuotient` and `lineupReveal` are each organiser's
-     own rules, and none is on by default: ask for every team event.
+   - A team event that shows point differential (PF − PA) instead of the
+     quotient sets `"pointMeasure": "differential"` on the event. The public
+     pages show it beside PF and PA, and the rankings compare it wherever they
+     compare points. Control Center shows both.
+   - An inter-club event sets `"teamRanking": "inter-club"` on the event. Each
+     bracket then ranks by matchups won, and the event decides a matchup on
+     matches won unless it sets `teamScoring`. A bracket of the division
+     `Select` ranks by matches won first, and one of the division `Prime` by
+     Prime's rules (match points, with an XD decider at 1–1). The full rules are
+     in `event-data/config/README.md`. It also turns on Control Center's desk
+     cards: **Wall screens**, **Schedule wall**, **Standings TV** and **Bracket
+     progress**.
+   - A team event with divisions (a `division` column in `STANDINGSCSV`) adds
+     `divisions` on the event (not under `display`), a colour per division:
+     `"divisions": { "Select": "#3E5C76", "Prime": "#8E3B46" }`. A day of two
+     divisions gets a **Select | Prime** row in the Hub's bar, and each match a
+     stripe and chip on the board.
+   - A team event with a second round robin, fed by the first round's bracket
+     winners, adds `round2` on the event:
+     `"round2": { "1": ["A", "B", "C"], "2": ["D", "E", "F", "G"] }`.
+   - `display.seedLabels` names what an empty playoff side reads
+     (`"SF-S1": "Winner of QF1"`), in place of *Seed n · TBD*.
+   - `scoring` on the event (`{ "to": 11, "winBy": 1, "podiumWinBy": 2 }`) is the
+     game's rule for the score dialog's warnings, at any event type.
+   - A day's `walls` holds what the crowd screens show. Control Center's cards
+     write it, so leave it out of a new day.
+   - `teamScoring`, `headToHeadQuotient`, `pointMeasure`, `teamRanking` and
+     `lineupReveal` are each organiser's own rules, and none is on by default:
+     ask for every team event.
    - All three maps (`divisions`, `events`, `clubs`) are the same shape: **code → label**. Only codes that
      actually appear in `teamCode1`/`teamCode2` matter.
    - **Order comes from key order.** Categories are displayed in the order the
@@ -423,8 +485,10 @@ shape** copies the nearest past event's workbook and is adapted by hand
 
 **Another shape.** The Millennium Invitational (8 teams with colour codes,
 one round robin, Bronze and Final) was adapted from a copy of PickleDrive's
-workbook, and Ladies' Dink (brackets A–D, playoff tiebreaker rows) from a copy
-of Millennium's. Copy whichever past workbook is closest, never editing the
+workbook, Ladies' Dink (brackets A–D, playoff tiebreaker rows) from a copy
+of Millennium's, and the Pampanga Inter-Club (three divisions over two days,
+a second round robin, Prime's XD deciders, tiebreaker matches; one workbook
+per day) from a copy of Millennium's too. Copy whichever past workbook is closest, never editing the
 source. The site needs nothing from the workbook but the published tabs
 (`CSV`, `STANDINGSCSV` and the roster tab, in the columns of §4, with team
 codes as in §5), so write the event's spec first, with a table of how the new
@@ -446,6 +510,28 @@ item off as it is fixed. Then step 4's checks become:
   `lineupRules`, `lineupReveal`; step 7).
 
 Then step 5 as above.
+
+**Playoff slots.** In a copied team workbook the organiser types each team
+that goes through into its slot, after the bracket stage and after every
+playoff round. The pages follow what is typed:
+
+- Until a bracket's next-round slots are all typed (or, if it feeds none,
+  until its matches are all played), the Hub, its standings wall and Match
+  Finder's cards keep that bracket in the workbook's order, with no rank, no
+  tie and no leaders. Control Center always ranks live, so typing the slots
+  promptly is what puts the public tables in order.
+- At an inter-club event, a team typed into a slot takes that slot's place on
+  every public table, whatever the ranking rules say. A slot whose name the
+  workbook replaces with the team (`QF-1C v QF-2B` reads `QF-SC5 v QF-2B`) is
+  placed by its position. Mission Control's **Bracket progress** card still
+  checks each typed team against the rules, and shows the team to type when
+  they disagree.
+- A later round's slot order is fixed by the event's spec: semifinal slot *n*
+  is the winner of quarterfinal *n*. At the Pampanga Inter-Club's Day 2 the
+  Select semifinal slots were typed in another order, which paired the wrong
+  teams. The Team Tournament Master fills these later slots by formula
+  (`sage-docs/docs/specs/.../team-tournament-master-spec.md` §2.2). A copied
+  workbook doesn't, unless it is changed by hand.
 
 The team checks of steps 10–14 are in the shared dry-run template
 (step 10); the other steps apply as written. When the Team Tournament
@@ -579,7 +665,17 @@ master", and the site needs no change.
     git-ignored. Scan the printed panel before mounting it. See that
     folder's `README.md`.
 
-15. **Nothing to add for the prize draw or the clock.** Both are evergreen
+15. **Crowd walls (team events).** A team event's Hub doubles as two
+    full-screen walls, set in the link: `index.html?wall=live` (every court's
+    match) and `index.html?wall=standings` (the standings, moving through the
+    day's stages by itself, or held by Mission Control's **Standings TV** card
+    at an inter-club event). Add `&day=<day key>` to rehearse a day before its
+    date. The team template links `/lib/v1/css/hub-wall.css` for them and sets
+    `--wall-final` and `--wall-leader` in its theme. Keep both when
+    re-skinning. With the schedule board's `?wall=1` (step 6), these are the
+    venue's TV screens. Nothing in `events.json` turns them on.
+
+16. **Nothing to add for the prize draw or the clock.** Both are evergreen
     tools, not event pages: `tools/prize-draw.html` (Lucky Dink) and
     `tools/clock.html` open from Mission Control's **Pages and tools** row as
     **Open prize draw** and **Open clock**, on whichever event and day is
@@ -658,10 +754,14 @@ most common cause. Exact, case-sensitive:
   filled in, something like `PPA_B18MD_1`).
 - `team-tournament-template/`: `<SIDE>_<PAIR>` (`A_3`, `QF-3_4`,
   `SF-A_2`, `Fi-J_1`). `PAIR` is the pair number in the matchup (the key
-  of `display.pairs`). `SIDE` is a team letter (`A`) in the bracket stage,
-  or `<STAGE>-<SLOT>` in a playoff, where `STAGE` is `QF`, `SF`, `Br` or
-  `Fi` and `SLOT` is a seed number (`3`) until the organiser types a team
-  letter over it (`A`). The board reads a team match's stage from the
+  of `display.pairs`). `SIDE` is a team code in the bracket stage (letters
+  and digits with no hyphen: `A`, `A1`, `SA1`, `PA`), or `<STAGE>-<SLOT>` in
+  a later stage, where `STAGE` is `QF`, `SF`, `Br` or `Fi` (a playoff),
+  `RR2` (a second round robin's slot, `RR2-A`, with `round2` in
+  `events.json`) or `TB` (a tiebreaker match, `TB-<slot>_<pair>`), and `SLOT`
+  is a seed number (`3`) or a slot name (`1A`, `S1`) until the organiser
+  types a team code over it (`A`, `SA3`). A hyphen always marks a stage, so a
+  team code never has one. The board reads a team match's stage from the
   side's prefix; the bracket comes from the team's `bracket` column in
   `STANDINGSCSV`, a number (`1`) or one letter (`A`; it reads "Bracket A").
   A playoff matchup's tiebreaker game is coded `<SIDE>_TB` on both sides
